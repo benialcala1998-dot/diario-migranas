@@ -1,0 +1,10 @@
+_BACKUP_*/
+dist/
+AGENTS.md
+PROMPTS.md
+IDEA.md
+generar_html_autonomo.py
+*.pdf
+*.csv
+*.json
+.env*

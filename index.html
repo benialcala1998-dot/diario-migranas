@@ -1,0 +1,1295 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Diario de Migrañas: registra tus episodios y consulta su evolución.">
+  <meta name="color-scheme" content="light">
+  <title>Inicio · Diario de Migrañas</title>
+
+  <!-- Tema inicial sin parpadeo: usa la preferencia guardada y, si no hay, la del sistema.
+       La clave debe coincidir con CLAVE_TEMA en main.js. -->
+  <script>
+    let temaGuardado = null;
+    try {
+      temaGuardado = window.localStorage.getItem("diario-de-migranas:tema:v1");
+    } catch (error) {
+      temaGuardado = null;
+    }
+    document.documentElement.dataset.theme =
+      temaGuardado === "dark" || temaGuardado === "light"
+        ? temaGuardado
+        : window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/jspdf-4.2.1/jspdf.umd.min.js" defer></script>
+  <script src="pdf-informe.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <!-- Definiciones de iconos SVG reutilizables (sin dependencias externas) -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="icon-home" viewBox="0 0 24 24">
+        <path d="M3 10.8 12 3l9 7.8" />
+        <path d="M5.5 9.5V21h13V9.5" />
+        <path d="M9.5 21v-6h5v6" />
+      </symbol>
+      <symbol id="icon-register" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v8" />
+        <path d="M8 12h8" />
+      </symbol>
+      <symbol id="icon-calendar" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M8 3v4" />
+        <path d="M16 3v4" />
+        <path d="M3 10.5h18" />
+      </symbol>
+      <symbol id="icon-chart" viewBox="0 0 24 24">
+        <path d="M6 20v-6" />
+        <path d="M12 20V8" />
+        <path d="M18 20v-9" />
+        <path d="M3.5 20h17" />
+      </symbol>
+      <symbol id="icon-file" viewBox="0 0 24 24">
+        <path d="M7 3h7l4 4v14H7z" />
+        <path d="M14 3v4h4" />
+        <path d="M10 12.5h5" />
+        <path d="M10 16.5h5" />
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M20 13.6A8.5 8.5 0 1 1 10.4 4 7 7 0 0 0 20 13.6z" />
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.5v2.5" />
+        <path d="M12 19v2.5" />
+        <path d="M2.5 12H5" />
+        <path d="M19 12h2.5" />
+        <path d="m4.9 4.9 1.8 1.8" />
+        <path d="m17.3 17.3 1.8 1.8" />
+        <path d="m4.9 19.1 1.8-1.8" />
+        <path d="m17.3 6.7 1.8-1.8" />
+      </symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3.5 2" />
+      </symbol>
+      <symbol id="icon-activity" viewBox="0 0 24 24">
+        <path d="M3 12h4l2.5 7L14 5l2.5 7H21" />
+      </symbol>
+      <symbol id="icon-trending" viewBox="0 0 24 24">
+        <path d="m3 17 6-6 4 4 8-8" />
+        <path d="M14 7h7v7" />
+      </symbol>
+      <symbol id="icon-gauge" viewBox="0 0 24 24">
+        <path d="M4 19a9 9 0 1 1 16 0" />
+        <path d="m12 14 4-5" />
+        <path d="M12 14h.01" />
+      </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 3l7 2.8V12c0 4.6-3 7.7-7 9-4-1.3-7-4.4-7-9V5.8z" />
+        <path d="m9.3 11.8 2 2 3.8-4" />
+      </symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24">
+        <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/>
+        <circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/>
+      </symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11.5V16" />
+        <path d="M12 7.8h.01" />
+      </symbol>
+      <symbol id="icon-chevron-left" viewBox="0 0 24 24">
+        <path d="m14.5 5-6 7 6 7" />
+      </symbol>
+      <symbol id="icon-chevron-right" viewBox="0 0 24 24">
+        <path d="m9.5 5 6 7-6 7" />
+      </symbol>
+      <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+        <path d="M4 12h15" />
+        <path d="m13.5 6 6 6-6 6" />
+      </symbol>
+      <symbol id="icon-wave" viewBox="0 0 24 24">
+        <path d="M3 15.5c3-6.5 6 2 9-3.5 2.4-4.3 5 1.5 9-1.5" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+  <div class="layout-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg class="icon" aria-hidden="true"><use href="#icon-wave"></use></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Diario de Migrañas</span>
+          <span class="brand-subtitle">Seguimiento personal</span>
+        </span>
+      </div>
+
+      <div class="header-actions">
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-pressed="false"
+          aria-label="Activar modo oscuro"
+        >
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
+          <span class="theme-toggle-label">Modo oscuro</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="main-nav" aria-label="Navegación principal">
+      <ul class="nav-list">
+        <li>
+          <a class="nav-link is-active" href="#inicio" data-section-link="inicio" aria-current="page">
+            <svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg>
+            <span>Inicio</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="#registrar" data-section-link="registrar">
+            <svg class="icon" aria-hidden="true"><use href="#icon-register"></use></svg>
+            <span>Registrar</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="#calendario" data-section-link="calendario">
+            <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+            <span>Calendario</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="#estadisticas" data-section-link="estadisticas">
+            <svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg>
+            <span>Estadísticas</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="#informes" data-section-link="informes">
+            <svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg>
+            <span>Informes</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" href="#ajustes" data-section-link="ajustes">
+            <svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg>
+            <span>Ajustes</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <main class="main-content" id="contenido" tabindex="-1">
+    <h1 class="sr-only">Diario de Migrañas</h1>
+    <div class="storage-alert" id="storage-alert" role="alert" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+      <p id="storage-alert-text"></p>
+    </div>
+
+    <p class="active-profile-note">Perfil activo: <strong id="active-profile-home">Mi perfil</strong> · <a href="#ajustes" data-section-link="ajustes">Cambiar</a></p>
+
+    <!-- ============ INICIO ============ -->
+    <section class="section" id="inicio" data-section="inicio" aria-labelledby="titulo-inicio">
+      <div class="hero panel">
+        <h2 id="titulo-inicio" tabindex="-1">Tu diario de migrañas</h2>
+        <p class="hero-text">
+          Registra tus episodios y consulta su evolución en un solo lugar,
+          de forma sencilla y respetuosa con tus ojos en cualquier momento del día.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#registrar" data-section-link="registrar">
+            <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+            Registrar episodio
+          </a>
+          <a class="button button-secondary" href="#calendario" data-section-link="calendario">
+            Ver calendario
+          </a>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <article class="summary-card panel">
+          <span class="icon-box" aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+          </span>
+          <h3>Episodios este mes</h3>
+          <p class="summary-value" id="home-started-value">—</p>
+          <p class="summary-note" id="home-started-note">Sin datos todavía</p>
+        </article>
+
+        <article class="summary-card panel">
+          <span class="icon-box" aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="#icon-gauge"></use></svg>
+          </span>
+          <h3>Intensidad media</h3>
+          <p class="summary-value" id="home-intensity-value">—</p>
+          <p class="summary-note" id="home-intensity-note">Sin datos todavía</p>
+        </article>
+
+        <article class="summary-card panel">
+          <span class="icon-box" aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg>
+          </span>
+          <h3>Duración media</h3>
+          <p class="summary-value" id="home-duration-value">—</p>
+          <p class="summary-note" id="home-duration-note">Sin datos todavía</p>
+        </article>
+      </div>
+
+      <div class="content-grid">
+        <article class="panel last-episode">
+          <div class="panel-heading">
+            <h3>Último episodio</h3>
+            <span class="status-pill" id="last-episode-pill">Sin registros</span>
+          </div>
+          <div class="empty-state" id="last-episode-empty">
+            <span class="empty-icon" aria-hidden="true">
+              <svg class="icon" aria-hidden="true"><use href="#icon-activity"></use></svg>
+            </span>
+            <h4>Aún no hay episodios registrados</h4>
+            <p>
+              Cuando registres tu primer episodio, aparecerá aquí un resumen
+              con su fecha, intensidad y duración.
+            </p>
+            <a class="button button-primary" href="#registrar" data-section-link="registrar">
+              <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+              Registrar el primer episodio
+            </a>
+          </div>
+          <div id="last-episode-content" hidden>
+            <p class="last-episode-date" id="last-episode-date"></p>
+            <dl class="summary-list">
+              <div>
+                <dt>Intensidad</dt>
+                <dd id="last-episode-intensity">—</dd>
+              </div>
+              <div>
+                <dt>Duración</dt>
+                <dd id="last-episode-duration">—</dd>
+              </div>
+              <div>
+                <dt>Estado</dt>
+                <dd id="last-episode-status-value">—</dd>
+              </div>
+            </dl>
+            <button class="button button-secondary last-episode-edit" id="last-episode-edit" type="button">
+              Editar episodio
+            </button>
+          </div>
+        </article>
+
+        <article class="panel explore-panel">
+          <div class="panel-heading">
+            <h3>Explora tu diario</h3>
+          </div>
+          <ul class="explore-list">
+            <li>
+              <a href="#calendario" data-section-link="calendario">
+                <span class="icon-box" aria-hidden="true">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+                </span>
+                <span class="explore-text">
+                  <strong>Calendario</strong>
+                  <small>Consulta el historial visual de tus episodios</small>
+                </span>
+                <svg class="icon explore-arrow" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+              </a>
+            </li>
+            <li>
+              <a href="#estadisticas" data-section-link="estadisticas">
+                <span class="icon-box" aria-hidden="true">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg>
+                </span>
+                <span class="explore-text">
+                  <strong>Estadísticas</strong>
+                  <small>Frecuencia, intensidad, duración y evolución</small>
+                </span>
+                <svg class="icon explore-arrow" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+              </a>
+            </li>
+            <li>
+              <a href="#informes" data-section-link="informes">
+                <span class="icon-box" aria-hidden="true">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg>
+                </span>
+                <span class="explore-text">
+                  <strong>Informes</strong>
+                  <small>Prepara información para tus consultas médicas</small>
+                </span>
+                <svg class="icon explore-arrow" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+              </a>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ REGISTRAR EPISODIO ============ -->
+    <section class="section" id="registrar" data-section="registrar" aria-labelledby="titulo-registrar" hidden>
+      <header class="section-heading">
+        <h2 id="titulo-registrar" tabindex="-1">Registrar episodio</h2>
+        <p>Anota cómo ha sido este episodio. Los campos obligatorios están marcados.</p>
+      </header>
+
+      <form class="panel episode-form" id="episode-form">
+        <details class="storage-info">
+          <summary>
+            <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+            <span>Guardado local y privacidad</span>
+          </summary>
+          <p>
+            Los registros se guardan automáticamente en este dispositivo (almacenamiento
+            local del navegador), sin cifrado y sin enviarse a ningún servidor. Si borras
+            los datos de este sitio en el navegador, se perderán.
+          </p>
+        </details>
+
+        <div class="editing-banner" id="editing-banner" tabindex="-1" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+          <p>
+            <strong>Estás editando un episodio</strong>
+            <span id="editing-summary"></span>
+          </p>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="episode-date">Fecha de inicio <span class="required" aria-hidden="true">*</span></label>
+            <input type="date" id="episode-date" name="fecha" required>
+          </div>
+
+          <div class="form-field">
+            <label for="episode-time">Hora de inicio <span class="required" aria-hidden="true">*</span></label>
+            <input type="time" id="episode-time" name="hora" required>
+          </div>
+
+          <div class="form-field form-field-wide">
+            <label for="episode-intensity">Intensidad</label>
+            <div class="intensity-control">
+              <span class="intensity-limit" aria-hidden="true">1</span>
+              <input
+                type="range"
+                id="episode-intensity"
+                name="intensidad"
+                min="1"
+                max="10"
+                step="1"
+                value="5"
+                aria-describedby="intensity-help"
+              >
+              <output class="intensity-output" id="intensity-output" for="episode-intensity">5</output>
+              <span class="intensity-limit" aria-hidden="true">10</span>
+            </div>
+            <p class="field-help" id="intensity-help">Elige un valor entre 1 y 10.</p>
+          </div>
+
+          <fieldset class="form-field form-field-wide">
+            <legend>Estado del episodio</legend>
+            <div class="choice-row">
+              <label class="choice-pill">
+                <input type="radio" name="estado" value="en_curso" checked>
+                <span>En curso</span>
+              </label>
+              <label class="choice-pill">
+                <input type="radio" name="estado" value="finalizado">
+                <span>Finalizado</span>
+              </label>
+            </div>
+            <p class="field-help">Si todavía continúa, elige «En curso»: no necesitarás completar ningún dato más.</p>
+          </fieldset>
+
+          <fieldset class="form-field form-field-wide" id="end-field-group" hidden>
+            <legend>Fecha y hora de finalización <span class="required" aria-hidden="true">*</span></legend>
+            <div class="datetime-grid">
+              <div class="form-control">
+                <label for="episode-end-date">Fecha de finalización</label>
+                <input type="date" id="episode-end-date" name="fecha-fin" disabled>
+              </div>
+              <div class="form-control">
+                <label for="episode-end-time">Hora de finalización</label>
+                <input type="time" id="episode-end-time" name="hora-fin" disabled>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="form-field form-field-wide">
+            <span class="duration-preview-label">Duración</span>
+            <div class="duration-preview">
+              <strong id="duration-preview-value">—</strong>
+            </div>
+            <p class="field-help" id="duration-preview-help" aria-live="polite"></p>
+          </div>
+
+          <fieldset class="form-field form-field-wide">
+            <legend>Aura</legend>
+            <div class="choice-row">
+              <label class="choice-pill">
+                <input type="radio" name="aura" value="si">
+                <span>Sí</span>
+              </label>
+              <label class="choice-pill">
+                <input type="radio" name="aura" value="no">
+                <span>No</span>
+              </label>
+              <label class="choice-pill">
+                <input type="radio" name="aura" value="no_estoy_seguro">
+                <span>No estoy seguro</span>
+              </label>
+            </div>
+            <p class="field-help">Opcional. Puedes dejarlo sin responder si no lo tienes claro.</p>
+          </fieldset>
+
+          <fieldset class="form-field form-field-wide">
+            <legend>Síntomas</legend>
+            <div class="symptoms-grid">
+              <label class="symptom-option">
+                <input type="checkbox" name="sintomas" value="nauseas">
+                <span>Náuseas</span>
+              </label>
+              <label class="symptom-option">
+                <input type="checkbox" name="sintomas" value="vomitos">
+                <span>Vómitos</span>
+              </label>
+              <label class="symptom-option">
+                <input type="checkbox" name="sintomas" value="fotofobia">
+                <span>Fotofobia</span>
+              </label>
+              <label class="symptom-option">
+                <input type="checkbox" name="sintomas" value="fonofobia">
+                <span>Fonofobia</span>
+              </label>
+              <label class="symptom-option">
+                <input type="checkbox" name="sintomas" value="alteraciones-visuales">
+                <span>Alteraciones visuales</span>
+              </label>
+              <label class="symptom-option">
+                <input type="checkbox" name="sintomas" value="mareos">
+                <span>Mareos</span>
+              </label>
+              <label class="symptom-option">
+                <input type="checkbox" name="sintomas" value="dolor-cervical">
+                <span>Dolor cervical</span>
+              </label>
+            </div>
+            <p class="field-help">Selecciona todos los síntomas que correspondan.</p>
+          </fieldset>
+
+          <fieldset class="form-field form-field-wide">
+            <legend>Impacto en las actividades cotidianas</legend>
+            <div class="choice-row impact-options">
+              <label class="choice-pill">
+                <input type="radio" name="impacto" value="ninguno">
+                <span>Ninguno</span>
+              </label>
+              <label class="choice-pill">
+                <input type="radio" name="impacto" value="limitado">
+                <span>Limitado</span>
+              </label>
+              <label class="choice-pill">
+                <input type="radio" name="impacto" value="incapacidad">
+                <span>Incapacidad para realizar las actividades habituales</span>
+              </label>
+            </div>
+            <p class="field-help">Opcional. Indica en qué medida afectó a tu actividad habitual.</p>
+          </fieldset>
+
+          <details class="form-details form-field-wide" id="triggers-details">
+            <summary>
+              <span>Posibles desencadenantes</span>
+              <span class="details-hint">Opcional</span>
+            </summary>
+            <div class="details-content">
+              <div class="symptoms-grid" id="predefined-triggers">
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Estrés">
+                  <span>Estrés</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Falta de sueño">
+                  <span>Falta de sueño</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Exceso de sueño">
+                  <span>Exceso de sueño</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Cambios meteorológicos">
+                  <span>Cambios meteorológicos</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Luces intensas">
+                  <span>Luces intensas</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Ruido">
+                  <span>Ruido</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Esfuerzo físico">
+                  <span>Esfuerzo físico</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Ayuno o comidas irregulares">
+                  <span>Ayuno o comidas irregulares</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Deshidratación">
+                  <span>Deshidratación</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Determinados alimentos">
+                  <span>Determinados alimentos</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Alcohol">
+                  <span>Alcohol</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Cambios hormonales">
+                  <span>Cambios hormonales</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Otros">
+                  <span>Otros</span>
+                </label>
+                <label class="symptom-option">
+                  <input type="checkbox" name="desencadenantes" value="Desconocido">
+                  <span>Desconocido</span>
+                </label>
+              </div>
+
+              <div class="symptoms-grid custom-triggers-list" id="custom-triggers-list"></div>
+
+              <div class="custom-trigger-add">
+                <label for="custom-trigger-input">Añadir otro posible desencadenante</label>
+                <div class="custom-trigger-row">
+                  <input
+                    type="text"
+                    id="custom-trigger-input"
+                    maxlength="80"
+                    placeholder="Escribe uno nuevo…"
+                    autocomplete="off"
+                  >
+                  <button class="button button-secondary" id="add-trigger-button" type="button">
+                    Añadir
+                  </button>
+                </div>
+              </div>
+
+              <p class="field-help">
+                Son posibles asociaciones anotadas por ti; si eliges «Desconocido», no combines
+                otros desencadenantes.
+              </p>
+            </div>
+          </details>
+
+          <details class="form-details form-field-wide" id="medications-details">
+            <summary>
+              <span>Medicación tomada</span>
+              <span class="details-hint">Opcional</span>
+            </summary>
+            <div class="details-content">
+              <div class="medication-list" id="medication-list"></div>
+              <div>
+                <button class="button button-secondary" id="add-medication-button" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                  Añadir toma
+                </button>
+              </div>
+              <p class="field-help">
+                Registra solo la medicación que ya hayas tomado durante este episodio.
+              </p>
+            </div>
+          </details>
+
+          <template id="medication-template">
+            <div class="medication-item">
+              <div class="medication-item-header">
+                <h4>Toma de medicación</h4>
+                <button type="button" class="button button-danger medication-remove-button">
+                  Eliminar toma
+                </button>
+              </div>
+              <div class="medication-fields">
+                <div class="form-field medication-field-wide">
+                  <label data-label-field="nombre">Nombre del medicamento</label>
+                  <input type="text" class="intake-name" maxlength="80" placeholder="Nombre del medicamento" autocomplete="off">
+                </div>
+                <div class="form-field">
+                  <label data-label-field="dosis">Dosis (si se conoce)</label>
+                  <input type="text" class="intake-dose" maxlength="30" placeholder="Cantidad" inputmode="decimal" autocomplete="off">
+                </div>
+                <div class="form-field">
+                  <label data-label-field="unidad">Unidad</label>
+                  <input type="text" class="intake-unit" maxlength="20" placeholder="Unidad" autocomplete="off" list="unit-suggestions">
+                </div>
+                <div class="form-field">
+                  <label data-label-field="fecha">Fecha de administración (si se recuerda)</label>
+                  <input type="date" class="intake-date">
+                </div>
+                <div class="form-field">
+                  <label data-label-field="hora">Hora de administración</label>
+                  <input type="time" class="intake-time">
+                </div>
+                <div class="form-field medication-field-wide">
+                  <label data-label-field="alivio">Alivio percibido</label>
+                  <select class="intake-relief">
+                    <option value="pendiente" selected>Pendiente de valorar</option>
+                    <option value="ninguno">Ninguno</option>
+                    <option value="parcial">Parcial</option>
+                    <option value="completo">Completo</option>
+                  </select>
+                </div>
+                <div class="form-field medication-field-wide intake-relief-time">
+                  <span class="medication-sublabel" data-label-field="">Tiempo hasta percibir alivio (si se conoce)</span>
+                  <div class="datetime-grid intake-relief-grid">
+                    <div class="form-control">
+                      <label data-label-field="horas">Horas</label>
+                      <input type="number" class="intake-relief-hours" min="0" step="1" inputmode="numeric" placeholder="0">
+                    </div>
+                    <div class="form-control">
+                      <label data-label-field="minutos">Minutos</label>
+                      <input type="number" class="intake-relief-minutes" min="0" max="59" step="1" inputmode="numeric" placeholder="0">
+                    </div>
+                  </div>
+                </div>
+                <div class="form-field medication-field-wide">
+                  <label data-label-field="efectos">Posibles efectos secundarios</label>
+                  <input type="text" class="intake-side-effects" maxlength="300" placeholder="Si los hubo…" autocomplete="off">
+                </div>
+                <div class="form-field medication-field-wide">
+                  <label data-label-field="observaciones">Observaciones de la toma</label>
+                  <textarea class="intake-observations" rows="2" maxlength="500" placeholder="Cualquier detalle de esta toma…"></textarea>
+                </div>
+              </div>
+            </div>
+          </template>
+          <datalist id="unit-suggestions">
+            <option value="mg"></option>
+            <option value="g"></option>
+            <option value="ml"></option>
+            <option value="UI"></option>
+            <option value="comprimidos"></option>
+            <option value="gotas"></option>
+          </datalist>
+
+          <div class="form-field form-field-wide">
+            <label for="episode-observations">Observaciones</label>
+            <textarea
+              id="episode-observations"
+              name="observaciones"
+              rows="4"
+              maxlength="500"
+              placeholder="Escribe cualquier detalle que quieras recordar de este episodio…"
+              aria-describedby="observations-help"
+            ></textarea>
+            <p class="field-help field-help-row" id="observations-help">
+              <span>Opcional. Puede ser útil anotar posibles desencadenantes o qué te ayudó.</span>
+              <span aria-hidden="true"><span id="observations-counter">0</span>/500</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="button button-secondary" type="reset" id="form-reset-button">Limpiar formulario</button>
+          <button class="button button-primary" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+            <span id="submit-button-text">Guardar episodio</span>
+          </button>
+        </div>
+
+        <p class="form-message" id="form-message" role="status" hidden></p>
+      </form>
+
+      <p class="form-message session-message" id="session-message" tabindex="-1" hidden></p>
+
+      <div class="panel session-panel">
+        <div class="panel-heading">
+          <h3 id="session-list-title">Episodios registrados</h3>
+          <span class="status-pill" id="episode-count">Sin episodios</span>
+        </div>
+        <div class="empty-state" id="session-list-empty">
+          <span class="empty-icon" aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="#icon-activity"></use></svg>
+          </span>
+          <h4>Aún no hay episodios registrados</h4>
+          <p>
+            Al guardar un episodio aparecerá aquí y se conservará en este navegador
+            al cerrar y volver a abrir la aplicación.
+          </p>
+        </div>
+        <div class="episode-list" id="session-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ CALENDARIO ============ -->
+    <section class="section" id="calendario" data-section="calendario" aria-labelledby="titulo-calendario" hidden>
+      <header class="section-heading">
+        <h2 id="titulo-calendario" tabindex="-1">Calendario</h2>
+        <p>El historial visual de tus episodios, día a día.</p>
+      </header>
+
+      <div class="panel calendar-panel">
+        <div class="calendar-toolbar">
+          <button class="icon-button calendar-prev-button" id="calendar-prev" type="button" aria-label="Mes anterior">
+            <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
+          </button>
+          <div class="calendar-title-block">
+            <h3 id="calendar-title" aria-live="polite">Mes actual</h3>
+          </div>
+          <button class="icon-button calendar-next-button" id="calendar-next" type="button" aria-label="Mes siguiente">
+            <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+          </button>
+          <button class="button button-secondary calendar-today-button" id="calendar-today" type="button">
+            Hoy
+          </button>
+        </div>
+
+        <div class="calendar-summary" aria-label="Resumen del mes">
+          <div class="calendar-summary-item">
+            <span class="calendar-summary-label">Episodios iniciados</span>
+            <span class="calendar-summary-value" id="summary-started">0</span>
+          </div>
+          <div class="calendar-summary-item">
+            <span class="calendar-summary-label">Días con migraña registrados</span>
+            <span class="calendar-summary-value" id="summary-migraine-days">0</span>
+          </div>
+          <div class="calendar-summary-item">
+            <span class="calendar-summary-label">En curso este mes</span>
+            <span class="calendar-summary-value" id="summary-ongoing">0</span>
+          </div>
+        </div>
+
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+        </div>
+
+        <div class="calendar-grid" id="calendar-grid"></div>
+
+        <noscript>
+          <p class="calendar-note">Activa JavaScript para ver el calendario del mes.</p>
+        </noscript>
+
+        <div class="calendar-legend">
+          <div class="legend-item">
+            <span class="legend-swatch legend-none" aria-hidden="true"></span>
+            <span>Día sin registros</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-scale" aria-hidden="true"><span>1</span><span class="legend-gradient"></span><span>10</span></span>
+            <span>Intensidad máxima de los episodios que afectan al día</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-count" aria-hidden="true">×3</span>
+            <span>Episodios que afectan al día</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-today" aria-hidden="true"></span>
+            <span>Hoy</span>
+          </div>
+        </div>
+        <p class="calendar-clarification">
+          La intensidad mostrada en cada día es el máximo entre los episodios registrados
+          que afectan a ese día; no es una medición independiente de cada día.
+          Un día sin registros no significa un día sin dolor.
+        </p>
+
+        <div class="calendar-detail" id="calendar-detail" aria-live="polite">
+          <div class="calendar-detail-header">
+            <div>
+              <h3 id="calendar-detail-title">Selecciona un día</h3>
+              <p class="calendar-detail-subtitle" id="calendar-detail-subtitle">
+                Elige un día para ver sus episodios registrados.
+              </p>
+            </div>
+            <button class="button button-primary calendar-register-button" id="calendar-register-button" type="button" hidden></button>
+          </div>
+          <div class="empty-state empty-state-compact" id="calendar-detail-empty">
+            <span class="empty-icon" aria-hidden="true">
+              <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+            </span>
+            <p id="calendar-detail-empty-text">
+              Selecciona un día del calendario para ver sus episodios o registrar uno nuevo.
+            </p>
+          </div>
+          <div class="episode-list" id="calendar-detail-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ESTADÍSTICAS ============ -->
+    <section class="section" id="estadisticas" data-section="estadisticas" aria-labelledby="titulo-estadisticas" hidden>
+      <header class="section-heading">
+        <h2 id="titulo-estadisticas" tabindex="-1">Estadísticas</h2>
+        <p>La evolución de tus episodios a lo largo del tiempo.</p>
+      </header>
+
+      <div class="panel stats-filters">
+        <div class="stats-filter-row">
+          <div class="form-field stats-period-field">
+            <label for="stats-period">Periodo</label>
+            <select id="stats-period">
+              <option value="mesActual" selected>Mes actual</option>
+              <option value="mesAnterior">Mes anterior</option>
+              <option value="ult30">Últimos 30 días</option>
+              <option value="ult90">Últimos 90 días</option>
+              <option value="ult12m">Últimos 12 meses</option>
+              <option value="todo">Todo el historial</option>
+              <option value="personalizado">Periodo personalizado</option>
+            </select>
+          </div>
+          <label class="compare-toggle">
+            <input type="checkbox" id="stats-compare">
+            <span>Comparar con el periodo anterior</span>
+          </label>
+        </div>
+        <div class="stats-custom-period" id="stats-custom-period" hidden>
+          <div class="form-field">
+            <label for="stats-from">Desde</label>
+            <input type="date" id="stats-from">
+          </div>
+          <div class="form-field">
+            <label for="stats-to">Hasta</label>
+            <input type="date" id="stats-to">
+          </div>
+          <button class="button button-secondary" id="stats-apply-custom" type="button">
+            Aplicar
+          </button>
+        </div>
+        <p class="stats-error" id="stats-error" role="alert" hidden></p>
+        <p class="stats-period-label" id="stats-period-label"></p>
+      </div>
+
+      <div class="kpi-grid" id="kpi-grid">
+        <article class="panel kpi-card">
+          <span class="kpi-label">Episodios iniciados</span>
+          <span class="kpi-value" id="kpi-started">—</span>
+          <span class="kpi-note" id="kpi-started-note"></span>
+          <span class="kpi-delta" id="kpi-started-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Días con migraña registrados</span>
+          <span class="kpi-value" id="kpi-days">—</span>
+          <span class="kpi-note" id="kpi-days-note"></span>
+          <span class="kpi-delta" id="kpi-days-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Intensidad media</span>
+          <span class="kpi-value" id="kpi-intensity-mean">—</span>
+          <span class="kpi-note" id="kpi-intensity-mean-note"></span>
+          <span class="kpi-delta" id="kpi-intensity-mean-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Intensidad máxima</span>
+          <span class="kpi-value" id="kpi-intensity-max">—</span>
+          <span class="kpi-note" id="kpi-intensity-max-note"></span>
+          <span class="kpi-delta" id="kpi-intensity-max-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Duración media (finalizados)</span>
+          <span class="kpi-value" id="kpi-duration-mean">—</span>
+          <span class="kpi-note" id="kpi-duration-mean-note"></span>
+          <span class="kpi-delta" id="kpi-duration-mean-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Horas registradas con migraña</span>
+          <span class="kpi-value" id="kpi-hours">—</span>
+          <span class="kpi-note" id="kpi-hours-note"></span>
+          <span class="kpi-delta" id="kpi-hours-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Episodios en curso</span>
+          <span class="kpi-value" id="kpi-ongoing">—</span>
+          <span class="kpi-note" id="kpi-ongoing-note"></span>
+          <span class="kpi-delta" id="kpi-ongoing-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Días con limitación o incapacidad</span>
+          <span class="kpi-value" id="kpi-limit-days">—</span>
+          <span class="kpi-note" id="kpi-limit-days-note"></span>
+          <span class="kpi-delta" id="kpi-limit-days-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Tomas con fecha conocida</span>
+          <span class="kpi-value" id="kpi-med-known">—</span>
+          <span class="kpi-note" id="kpi-med-known-note"></span>
+          <span class="kpi-delta" id="kpi-med-known-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Días con tomas de medicación</span>
+          <span class="kpi-value" id="kpi-med-days">—</span>
+          <span class="kpi-note" id="kpi-med-days-note"></span>
+          <span class="kpi-delta" id="kpi-med-days-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Tomas sin fecha conocida</span>
+          <span class="kpi-value" id="kpi-med-unknown">—</span>
+          <span class="kpi-note" id="kpi-med-unknown-note"></span>
+          <span class="kpi-delta" id="kpi-med-unknown-delta" hidden></span>
+        </article>
+      </div>
+
+      <details class="stats-group" data-stats-group open>
+        <summary>
+          <span>Frecuencia</span>
+          <span class="details-hint">Días y episodios en el tiempo</span>
+        </summary>
+        <div class="charts-grid">
+          <article class="panel chart-card">
+            <h3>Evolución de días con migraña</h3>
+            <p class="chart-unit">Unidad: días con migraña registrados por tramo.</p>
+            <div class="chart-svg-wrap" id="chart-days-body"></div>
+            <p class="chart-detail" data-chart-detail>Pulsa un punto para ver su valor.</p>
+          </article>
+          <article class="panel chart-card">
+            <h3>Frecuencia mensual de episodios</h3>
+            <p class="chart-unit">Unidad: episodios iniciados por mes.</p>
+            <div class="chart-bars" id="chart-monthly-body"></div>
+            <p class="chart-detail" data-chart-detail>Selecciona una barra para ver su valor.</p>
+          </article>
+        </div>
+      </details>
+
+      <details class="stats-group" data-stats-group open>
+        <summary>
+          <span>Intensidad y duración</span>
+          <span class="details-hint">Escala 1–10 y tiempos</span>
+        </summary>
+        <div class="charts-grid">
+          <article class="panel chart-card">
+            <h3>Evolución de la intensidad</h3>
+            <p class="chart-unit">Unidad: intensidad registrada (1–10) de cada episodio iniciado.</p>
+            <div class="chart-svg-wrap" id="chart-intensity-evolution-body"></div>
+            <p class="chart-detail" data-chart-detail>Selecciona un punto para ver su valor.</p>
+          </article>
+          <article class="panel chart-card">
+            <h3>Distribución de intensidades</h3>
+            <p class="chart-unit">Unidad: episodios iniciados por valor de intensidad.</p>
+            <div class="chart-bars" id="chart-intensity-dist-body"></div>
+            <p class="chart-detail" data-chart-detail>Selecciona una barra para ver su valor.</p>
+          </article>
+          <article class="panel chart-card">
+            <h3>Distribución de la duración</h3>
+            <p class="chart-unit">Unidad: episodios finalizados por rango de duración.</p>
+            <div class="chart-bars" id="chart-duration-body"></div>
+            <p class="chart-detail" data-chart-detail>Selecciona una barra para ver su valor.</p>
+          </article>
+        </div>
+      </details>
+
+      <details class="stats-group" data-stats-group open>
+        <summary>
+          <span>Síntomas e impacto</span>
+          <span class="details-hint">Solo valores registrados</span>
+        </summary>
+        <div class="charts-grid">
+          <article class="panel chart-card">
+            <h3>Síntomas más registrados</h3>
+            <p class="chart-unit">Unidad: episodios iniciados con el síntoma marcado.</p>
+            <div class="chart-bars" id="chart-symptoms-body"></div>
+            <p class="chart-detail" data-chart-detail>Selecciona una barra para ver su valor.</p>
+          </article>
+          <article class="panel chart-card">
+            <h3>Episodios con aura</h3>
+            <p class="chart-unit">Unidad: episodios iniciados según el aura registrada.</p>
+            <div class="chart-bars" id="chart-aura-body"></div>
+            <p class="chart-detail" data-chart-detail>Selecciona una barra para ver su valor.</p>
+          </article>
+          <article class="panel chart-card">
+            <h3>Impacto en las actividades cotidianas</h3>
+            <p class="chart-unit">Unidad: episodios iniciados según el impacto registrado.</p>
+            <div class="chart-bars" id="chart-impact-body"></div>
+            <p class="chart-detail" data-chart-detail>Selecciona una barra para ver su valor.</p>
+          </article>
+        </div>
+      </details>
+
+      <details class="stats-group" data-stats-group open>
+        <summary>
+          <span>Posibles desencadenantes</span>
+          <span class="details-hint">Asociaciones anotadas por ti</span>
+        </summary>
+        <div class="charts-grid">
+          <article class="panel chart-card">
+            <h3>Posibles desencadenantes más registrados</h3>
+            <p class="chart-unit">Unidad: episodios iniciados con la opción marcada.</p>
+            <div class="chart-bars" id="chart-triggers-body"></div>
+            <p class="chart-detail" data-chart-detail>Selecciona una barra para ver su valor.</p>
+          </article>
+        </div>
+      </details>
+
+      <details class="stats-group" data-stats-group open>
+        <summary>
+          <span>Medicación</span>
+          <span class="details-hint">Solo registro descriptivo</span>
+        </summary>
+        <div class="charts-grid">
+          <article class="panel chart-card">
+            <h3>Medicamentos más registrados</h3>
+            <p class="chart-unit">Unidad: tomas con fecha en el periodo y tomas sin fecha de episodios iniciados.</p>
+            <div class="chart-bars" id="chart-meds-body"></div>
+            <p class="chart-note" id="meds-chart-note" hidden></p>
+            <p class="chart-detail" data-chart-detail>Selecciona una barra para ver su valor.</p>
+          </article>
+          <article class="panel chart-card">
+            <h3>Alivio percibido por medicamento</h3>
+            <p class="chart-unit">Unidad: tomas por nivel de alivio percibido por la persona usuaria.</p>
+            <div class="relief-chart" id="chart-relief-body"></div>
+            <p class="chart-note" id="relief-chart-note" hidden></p>
+            <p class="chart-detail" data-chart-detail>Selecciona un segmento para ver su valor.</p>
+          </article>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ INFORMES ============ -->
+    <section class="section" id="informes" data-section="informes" aria-labelledby="titulo-informes" hidden>
+      <header class="section-heading">
+        <h2 id="titulo-informes" tabindex="-1">Informes</h2>
+        <p>Prepara la información de tus episodios para tus consultas médicas.</p>
+      </header>
+
+      <div class="reports-layout">
+        <article class="panel report-controls">
+          <h3>Preparar informe</h3>
+          <p class="panel-description">
+            Elige un periodo y prepara un resumen descriptivo listo para llevar a la consulta.
+          </p>
+
+          <div class="form-field">
+            <label for="report-period">Periodo del informe</label>
+            <select id="report-period">
+              <option value="mesActual" selected>Mes actual</option>
+              <option value="mesAnterior">Mes anterior</option>
+              <option value="ult30">Últimos 30 días</option>
+              <option value="ult90">Últimos 90 días</option>
+              <option value="ult12m">Últimos 12 meses</option>
+              <option value="todo">Todo el historial</option>
+              <option value="personalizado">Periodo personalizado</option>
+            </select>
+          </div>
+
+          <div class="report-period" id="report-custom-period" hidden>
+            <div class="form-field">
+              <label for="report-start">Desde</label>
+              <input type="date" id="report-start">
+            </div>
+            <div class="form-field">
+              <label for="report-end">Hasta</label>
+              <input type="date" id="report-end">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="report-patient">Nombre del paciente (opcional)</label>
+            <input
+              type="text"
+              id="report-patient"
+              maxlength="80"
+              placeholder="Solo aparece en este informe; no se guarda"
+              autocomplete="off"
+            >
+          </div>
+
+          <fieldset class="report-sections">
+            <legend>Apartados a incluir</legend>
+            <label>
+              <input type="checkbox" id="report-sec-summary" checked>
+              <span>Resumen del periodo</span>
+            </label>
+            <label>
+              <input type="checkbox" id="report-sec-symptoms" checked>
+              <span>Síntomas y aura</span>
+            </label>
+            <label>
+              <input type="checkbox" id="report-sec-impact" checked>
+              <span>Impacto</span>
+            </label>
+            <label>
+              <input type="checkbox" id="report-sec-triggers" checked>
+              <span>Posibles desencadenantes</span>
+            </label>
+            <label>
+              <input type="checkbox" id="report-sec-medication" checked>
+              <span>Medicación</span>
+            </label>
+            <label>
+              <input type="checkbox" id="report-sec-history" checked>
+              <span>Historial de episodios</span>
+            </label>
+          </fieldset>
+
+          <p class="stats-error" id="report-error" role="alert" hidden></p>
+          <p class="stats-period-label" id="report-period-label"></p>
+
+          <p class="report-warning">
+            Los archivos PDF, CSV y JSON pueden contener información médica personal
+            sin cifrar. Guárdalos en un lugar seguro.
+          </p>
+
+          <div class="report-actions">
+            <button class="button button-primary" id="report-pdf-button" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg>
+              Descargar PDF
+            </button>
+            <button class="button button-secondary" id="report-print-button" type="button">
+              Imprimir
+            </button>
+            <a class="button button-secondary" id="report-pdf-open" target="_blank" rel="noopener" hidden>
+              Abrir el último PDF generado
+            </a>
+            <button class="button button-secondary" id="report-csv-episodes-button" type="button">
+              Descargar CSV de episodios
+            </button>
+            <button class="button button-secondary" id="report-csv-meds-button" type="button">
+              Descargar CSV de medicación
+            </button>
+          </div>
+
+          <div class="report-backup">
+            <h4>Copia de seguridad</h4>
+            <p class="panel-description">
+              Exporta todos tus registros en JSON o importa una copia validando antes
+              cualquier cambio. Fusionar conserva los registros actuales; sustituir
+              solo se hace tras confirmar y crear una copia previa.
+            </p>
+            <div class="report-actions">
+              <button class="button button-secondary" id="report-export-json-button" type="button">
+                Descargar copia JSON actual
+              </button>
+              <button class="button button-secondary" id="report-select-file-button" type="button">
+                Importar copia JSON
+              </button>
+              <input
+                type="file"
+                id="report-import-input"
+                accept=".json,application/json"
+                hidden
+              >
+            </div>
+
+            <div class="import-panel" id="import-panel" hidden>
+              <h5>Importación preparada</h5>
+              <p id="import-summary"></p>
+              <p class="field-help">
+                También puedes descargar una copia de los registros actuales antes de aplicar la importación.
+              </p>
+              <div class="report-actions">
+                <button class="button button-secondary" id="import-download-current-button" type="button">
+                  Descargar copia actual
+                </button>
+                <button class="button button-primary" id="import-merge-button" type="button">
+                  Fusionar sin duplicar
+                </button>
+                <button class="button button-danger" id="import-replace-button" type="button">
+                  Sustituir todos los registros
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="form-message" id="report-message" role="status" tabindex="-1" hidden></p>
+        </article>
+
+        <article class="panel report-preview-panel">
+          <div class="report-preview" id="report-preview"></div>
+        </article>
+      </div>
+
+      <div class="panel privacy-note">
+        <span class="icon-box" aria-hidden="true">
+          <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+        </span>
+        <div>
+          <h3>Tu información, bajo tu control</h3>
+          <p>
+            Los registros se conservan solo en este dispositivo, mediante el almacenamiento
+            local del navegador y sin cifrado. No necesitas una cuenta ni un servidor, pero si
+            borras los datos del navegador para este sitio, los registros se perderán. Los archivos
+            PDF, CSV y JSON exportados también pueden contener información personal sin cifrar.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ajustes" data-section="ajustes" aria-labelledby="titulo-ajustes" hidden>
+      <header class="section-heading">
+        <h2 id="titulo-ajustes" tabindex="-1">Ajustes</h2>
+        <p>Adapta el diario a tu comodidad y organiza tus perfiles locales.</p>
+      </header>
+      <div class="settings-grid">
+        <article class="panel">
+          <h3>Accesibilidad</h3>
+          <div class="form-field">
+            <label for="settings-font">Tamaño de letra</label>
+            <select id="settings-font">
+              <option value="normal">Normal</option>
+              <option value="large">Grande</option>
+              <option value="extra">Muy grande</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="settings-motion">Movimiento y animaciones</label>
+            <select id="settings-motion">
+              <option value="system">Según el dispositivo</option>
+              <option value="reduce">Reducir animaciones</option>
+            </select>
+          </div>
+          <p class="form-message" id="settings-reading-status" role="status" hidden></p>
+        </article>
+        <article class="panel">
+          <h3>Perfiles de este dispositivo</h3>
+          <p class="panel-description">Cada perfil tiene su propio historial, estadísticas e informes. Los registros existentes permanecen en el perfil original.</p>
+          <div class="form-field">
+            <label for="settings-profile-select">Perfil activo</label>
+            <select id="settings-profile-select"></select>
+          </div>
+          <button class="button button-secondary" id="settings-profile-switch" type="button">Cambiar de perfil</button>
+          <form id="settings-profile-form" class="settings-form">
+            <div class="form-field">
+              <label for="settings-profile-name">Nombre del perfil actual</label>
+              <input id="settings-profile-name" type="text" maxlength="60" required autocomplete="off">
+            </div>
+            <button type="submit" class="button button-secondary">Guardar nombre</button>
+          </form>
+          <form id="settings-profile-create" class="settings-form">
+            <div class="form-field">
+              <label for="settings-new-name">Nombre de un nuevo perfil</label>
+              <input id="settings-new-name" type="text" maxlength="60" required placeholder="Ej.: Mi perfil personal" autocomplete="off">
+            </div>
+            <button type="submit" class="button button-primary">Crear perfil</button>
+          </form>
+          <p class="form-message" role="status" id="settings-profile-status" hidden></p>
+        </article>
+        <article class="panel settings-privacy">
+          <h3>Privacidad y copias de seguridad</h3>
+          <p>Los perfiles organizan los datos, pero no son cuentas protegidas por contraseña. Cualquier persona con acceso a este navegador puede cambiar de perfil. El historial se guarda localmente, sin cifrar ni sincronizar entre dispositivos.</p>
+          <p>Exporta una copia JSON de cada perfil antes de borrar datos del navegador o cambiar de dispositivo.</p>
+          <a href="#informes" class="button button-secondary" data-section-link="informes">Abrir informes y copias</a>
+        </article>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <p>Diario de Migrañas · Versión 1.1.0</p>
+    </footer>
+  </main>
+</body>
+</html>
