@@ -4,6 +4,8 @@ Una aplicación web de seguimiento personal para registrar episodios de migraña
 
 > Es una herramienta de registro y visualización, no un dispositivo médico, sistema de diagnóstico ni sustituto de la atención sanitaria.
 
+**[Abrir la aplicación](https://benialcala1998-dot.github.io/diario-migranas/)** · Versión 1.1.0
+
 ## Funcionalidades
 
 - Registro de episodios en curso y finalizados, con fecha, duración e intensidad del 1 al 10.
@@ -64,7 +66,7 @@ La aplicación publicada debe probarse con información ficticia. No incluyas re
 
 ## Validación y límites
 
-La versión 1.1 conserva el registro, el calendario y los informes existentes. La actualización añade perfiles locales y accesibilidad; se ha comprobado la sintaxis de JavaScript y la separación de las claves de almacenamiento. Debe completarse la prueba visual y funcional de la nueva versión en el navegador, incluida la descarga de PDF con la biblioteca local.
+La versión 1.1 conserva el registro, el calendario y los informes existentes. La actualización añade perfiles locales y accesibilidad; se ha comprobado la sintaxis de JavaScript y la separación de las claves de almacenamiento. El registro de episodios, el panel, el calendario y las estadísticas se han comprobado en la web publicada con un perfil de demostración y tres episodios ficticios. Queda pendiente una revisión completa de las exportaciones, incluida la descarga de PDF con la biblioteca local, y de la compatibilidad en distintos dispositivos.
 
 Las estadísticas son descriptivas: una coincidencia entre un desencadenante y un episodio no demuestra causalidad.
 
