@@ -2,6 +2,8 @@
 
 **Versión actual: 1.2.0**
 
+**[Abrir la aplicación](https://benialcala1998-dot.github.io/diario-migranas/)**
+
 Aplicación web de seguimiento personal para registrar episodios de migraña, analizar su evolución y preparar información para las consultas médicas.
 
 Desarrollada como proyecto de portfolio de **Benito Peña Alcalá** durante su formación en Análisis de Datos e Inteligencia Artificial.
@@ -192,3 +194,4 @@ Estudiante de Análisis de Datos e Inteligencia Artificial.
 GitHub: https://github.com/benialcala1998-dot
 
 Proyecto desarrollado de forma iterativa con asistencia de inteligencia artificial, revisión de resultados y pruebas manuales.
+
