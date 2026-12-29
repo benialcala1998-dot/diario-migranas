@@ -983,6 +983,18 @@
           <span class="kpi-note" id="kpi-med-unknown-note"></span>
           <span class="kpi-delta" id="kpi-med-unknown-delta" hidden></span>
         </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Racha actual sin migraña</span>
+          <span class="kpi-value" id="kpi-streak-current">—</span>
+          <span class="kpi-note" id="kpi-streak-current-note"></span>
+          <span class="kpi-delta" id="kpi-streak-current-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Mayor racha del periodo</span>
+          <span class="kpi-value" id="kpi-streak-max">—</span>
+          <span class="kpi-note" id="kpi-streak-max-note"></span>
+          <span class="kpi-delta" id="kpi-streak-max-delta" hidden></span>
+        </article>
       </div>
 
       <details class="stats-group" data-stats-group open>
@@ -1001,6 +1013,18 @@
             <h3>Frecuencia mensual de episodios</h3>
             <p class="chart-unit">Unidad: episodios iniciados por mes.</p>
             <div class="chart-bars" id="chart-monthly-body"></div>
+            <p class="chart-detail" data-chart-detail>Selecciona una barra para ver su valor.</p>
+          </article>
+          <article class="panel chart-card">
+            <h3>Episodios por día de la semana</h3>
+            <p class="chart-unit">Episodios iniciados en el periodo; hora local del navegador.</p>
+            <div class="chart-bars" id="chart-weekday-body"></div>
+            <p class="chart-detail" data-chart-detail>Selecciona una barra para ver su valor.</p>
+          </article>
+          <article class="panel chart-card">
+            <h3>Episodios por franja horaria</h3>
+            <p class="chart-unit">Episodios iniciados en el periodo; hora local del navegador.</p>
+            <div class="chart-bars" id="chart-hour-body"></div>
             <p class="chart-detail" data-chart-detail>Selecciona una barra para ver su valor.</p>
           </article>
         </div>
@@ -1071,6 +1095,11 @@
             <p class="chart-unit">Unidad: episodios iniciados con la opción marcada.</p>
             <div class="chart-bars" id="chart-triggers-body"></div>
             <p class="chart-detail" data-chart-detail>Selecciona una barra para ver su valor.</p>
+          </article>
+          <article class="panel chart-card trigger-analysis">
+            <h3>Intensidad y duración por posible desencadenante</h3>
+            <p class="chart-unit">Porcentaje sobre todos los episodios iniciados. Un episodio puede tener varias opciones; las medias de duración solo incluyen finalizados. No demuestra causalidad.</p>
+            <div id="trigger-analysis-body"></div>
           </article>
         </div>
       </details>
@@ -1328,7 +1357,7 @@
     </section>
 
     <footer class="app-footer">
-      <p>Diario de Migrañas · Versión 1.2.0</p>
+      <p>Diario de Migrañas · Versión 1.3.0</p>
     </footer>
   </main>
 </body>

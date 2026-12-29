@@ -1,6 +1,6 @@
 ﻿# Diario de Migrañas
 
-**Versión actual: 1.2.0**
+**Versión actual: 1.3.0**
 
 **[Abrir la aplicación](https://benialcala1998-dot.github.io/diario-migranas/)**
 
@@ -27,6 +27,9 @@ Desarrollada como proyecto de portfolio de **Benito Peña Alcalá** durante su f
 - Detección de contradicciones entre episodios y días confirmados sin migraña.
 - Estadísticas descriptivas, evolución temporal y filtros por periodo.
 - Comparación entre periodos.
+- Racha actual y máxima de días confirmados sin migraña.
+- Frecuencia de episodios por día de la semana y franja horaria.
+- Análisis de posibles desencadenantes mediante frecuencia, porcentaje, intensidad media y duración media.
 - Informes imprimibles y exportación PDF, CSV y JSON.
 - Restauración y fusión de copias JSON sin duplicar registros.
 - Diseño responsive, tema claro y oscuro.
@@ -49,8 +52,16 @@ La aplicación transforma los registros individuales en indicadores que permiten
 | Duración media | Duración media de los episodios finalizados |
 | Horas con migraña | Tiempo registrado sin duplicar episodios solapados |
 | Impacto cotidiano | Días con limitación o incapacidad |
+| Racha actual sin migraña | Días consecutivos confirmados sin migraña hasta ayer |
+| Mayor racha del periodo | Mayor número de días consecutivos confirmados sin migraña dentro del periodo |
 
 También se analizan los síntomas, el aura, los posibles desencadenantes y la medicación registrada.
+
+### Patrones temporales y desencadenantes
+
+La versión 1.3.0 incorpora distribuciones de episodios por día de la semana y franja horaria, además de estadísticas agrupadas por posible desencadenante.
+
+Se muestra el tamaño de la muestra y se calcula la duración media utilizando únicamente episodios finalizados. Los días sin registrar interrumpen las rachas confirmadas sin migraña.
 
 ### Calidad de los datos
 
@@ -140,7 +151,24 @@ La versión 1.2.0 ha superado 38 comprobaciones automatizadas y las siguientes p
 
 También se ha comprobado automáticamente la compatibilidad con copias antiguas y el tratamiento de episodios de varios días.
 
+### Validación de la versión 1.3.0
+
+- Comprobación manual de las rachas sin migraña.
+- Verificación de las distribuciones temporales.
+- Validación de los cálculos de desencadenantes con datos ficticios.
+- Conservación de registros anteriores.
+- Comprobación del diseño responsive mediante el simulador móvil de Firefox.
+
+Pendiente de ampliar las pruebas automatizadas y realizar pruebas en dispositivos móviles físicos.
+
 ## Historial de versiones
+
+### Versión 1.3.0
+
+- Nuevos indicadores de rachas sin migraña.
+- Distribución de episodios por día de la semana y franja horaria.
+- Análisis descriptivo de posibles desencadenantes.
+- Incorporación de porcentajes y tamaños de muestra.
 
 ### Versión 1.2.0
 
@@ -179,7 +207,7 @@ El almacenamiento local no ofrece sincronización automática entre dispositivos
 
 - Generación de un dataset sintético.
 - Análisis exploratorio de datos con Python y Pandas.
-- Ampliación del análisis de posibles desencadenantes.
+- Análisis de asociaciones entre variables mediante el futuro dataset sintético.
 - Mejoras en la presentación de los informes PDF.
 - Estudio del cifrado local y recuperación de claves.
 - Ampliación de las pruebas automatizadas.

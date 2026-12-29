@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 /* ============================================================
    Diario de Migrañas
@@ -2825,6 +2825,14 @@ function renderizarEstadisticas() {
   asignarValorKpi("days-free-percent", cobertura.porcentajeSin === null ? "—" : formatearPorcentaje(cobertura.porcentajeSin),
     "Sobre días con información, no sobre todos los días del periodo");
 
+  const ayer = sumarDiasLocales(new Date(), -1);
+  const ultimoCompleto = sumarDiasLocales(periodo.hastaExcl, -1);
+  const limiteRacha = claveDia(ultimoCompleto < ayer ? ultimoCompleto : ayer);
+  const rachaPeriodo = calcularRachas(cobertura.fechasSin, limiteRacha);
+  const rachaActual = calcularRachas(filtrarDiasSinMigrana(diasSinMigrana), claveDia(ayer));
+  asignarValorKpi("streak-current", `${rachaActual.actual} ${rachaActual.actual === 1 ? "día" : "días"}`, "Historial completo hasta ayer; los días sin registrar interrumpen la racha confirmada.");
+  asignarValorKpi("streak-max", `${rachaPeriodo.maxima} ${rachaPeriodo.maxima === 1 ? "día" : "días"}`, "Dentro del periodo seleccionado; solo días terminados y confirmados.");
+
   const nIniciados = indicadores.iniciados;
   asignarValorKpi(
     "intensity-mean",
@@ -2935,9 +2943,68 @@ function renderizarEstadisticas() {
   renderizarGraficos(periodo, indicadores);
 }
 
+// Rachas: solo días expresamente confirmados y ya terminados.
+function calcularRachas(fechas, ultimoDia) {
+  const ordenadas = [...new Set(fechas)].filter(d => d <= ultimoDia).sort();
+  let maxima = 0, actual = 0, anterior = null;
+  for (const fecha of ordenadas) {
+    actual = anterior && diferenciaDiasLocales(parsearFechaLocal(anterior), parsearFechaLocal(fecha)) === 1 ? actual + 1 : 1;
+    maxima = Math.max(maxima, actual);
+    anterior = fecha;
+  }
+  return { maxima, actual: anterior === ultimoDia ? actual : 0 };
+}
+
+function agruparFrecuencia(iniciados, etiquetas, indice) {
+  const cantidades = etiquetas.map(() => 0);
+  iniciados.forEach(e => cantidades[indice(new Date(e.inicio))]++);
+  return iniciados.length ? etiquetas.map((etiqueta, i) => ({
+    etiqueta, valor: cantidades[i], valorTexto: String(cantidades[i]),
+    detalle: `${etiqueta}: ${cantidades[i]} de ${iniciados.length} episodios (${formatearPorcentaje(cantidades[i] / iniciados.length)})`
+  })) : [];
+}
+
+function resumirDesencadenantes(iniciados) {
+  const grupos = new Map();
+  iniciados.forEach(e => new Set(e.posiblesDesencadenantes).forEach(nombre => {
+    if (!grupos.has(nombre)) grupos.set(nombre, []);
+    grupos.get(nombre).push(e);
+  }));
+  return [...grupos].map(([nombre, lista]) => {
+    const duraciones = lista.filter(e => e.estado === "finalizado").map(e => calcularDuracionMinutos(e.inicio, e.fin)).filter(d => d !== null);
+    return { nombre, cantidad: lista.length, porcentaje: lista.length / iniciados.length,
+      intensidad: lista.reduce((s, e) => s + e.intensidad, 0) / lista.length,
+      nDuracion: duraciones.length,
+      duracion: duraciones.length ? duraciones.reduce((s, d) => s + d, 0) / duraciones.length : null };
+  }).sort((a, b) => b.cantidad - a.cantidad || a.nombre.localeCompare(b.nombre, "es"));
+}
+
+function renderizarAnalisisDesencadenantes(iniciados) {
+  const contenedor = document.getElementById("trigger-analysis-body");
+  contenedor.textContent = "";
+  const filas = resumirDesencadenantes(iniciados);
+  if (!filas.length) { contenedor.appendChild(crearVacioGrafico("No hay posibles desencadenantes registrados.")); return; }
+  const tabla = document.createElement("table");
+  tabla.className = "trigger-table";
+  const cabecera = tabla.createTHead().insertRow();
+  ["Opción", "Episodios (%)", "Intensidad media", "Duración media (n)"].forEach(t => {
+    const th = document.createElement("th"); th.scope = "col"; th.textContent = t; cabecera.appendChild(th);
+  });
+  const cuerpo = tabla.createTBody();
+  filas.forEach(f => {
+    const fila = cuerpo.insertRow();
+    [f.nombre, `${f.cantidad} (${formatearPorcentaje(f.porcentaje)})`, `${formatearDecimal1(f.intensidad)}/10`, f.duracion === null ? "— (0)" : `${formatearDuracion(Math.round(f.duracion))} (${f.nDuracion})`].forEach(t => { fila.insertCell().textContent = t; });
+  });
+  contenedor.appendChild(tabla);
+}
+
 function renderizarGraficos(periodo, indicadores) {
   const { desde, hastaExcl } = periodo;
   const iniciados = episodiosIniciadosEnPeriodo(desde, hastaExcl);
+
+  renderizarGraficoBarras("chart-weekday-body", agruparFrecuencia(iniciados, ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], d => (d.getDay() + 6) % 7), "No hay episodios iniciados.");
+  renderizarGraficoBarras("chart-hour-body", agruparFrecuencia(iniciados, ["00–06 h", "06–12 h", "12–18 h", "18–00 h"], d => Math.floor(d.getHours() / 6)), "No hay episodios iniciados.");
+  renderizarAnalisisDesencadenantes(iniciados);
 
   // Evolución de días con migraña por tramos.
   const tramos = construirTramos(desde, hastaExcl);
