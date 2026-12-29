@@ -2685,3 +2685,54 @@ input[type="radio"] {
 }
 
 @media print{.active-profile-note{display:none!important}}
+
+/* Días confirmados sin migraña: además del color, una marca visible y texto accesible. */
+:root {
+  --calendar-free-bg: #dcebe6;
+  --calendar-free-text: #235d4a;
+  --calendar-free-border: #648e7c;
+}
+[data-theme="dark"] {
+  --calendar-free-bg: #25423b;
+  --calendar-free-text: #bce6d0;
+  --calendar-free-border: #74a48e;
+}
+.calendar-day.is-migraine-free,
+.calendar-day.is-migraine-free:hover {
+  background-color: var(--calendar-free-bg);
+  color: var(--calendar-free-text);
+  border-color: var(--calendar-free-border);
+}
+.calendar-day.is-migraine-free.is-selected {
+  border-color: var(--color-focus);
+}
+.calendar-free-mark {
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.legend-free {
+  background-color: var(--calendar-free-bg);
+  color: var(--calendar-free-text);
+  border: 1px solid var(--calendar-free-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.calendar-day.is-future { opacity: 0.65; }
+.calendar-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.calendar-free-message {
+  color: var(--color-text-secondary);
+  margin: 0.5rem 0;
+}
+.calendar-free-message:empty { display: none; }
+@media (max-width: 600px) {
+  .calendar-detail-actions { width: 100%; }
+  .calendar-detail-actions > button { flex: 1 1 100%; }
+}

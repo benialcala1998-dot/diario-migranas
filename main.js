@@ -70,6 +70,13 @@ function mostrarSeccion(idSeccion, opciones = {}) {
     window.history.pushState(null, "", `#${idValida}`);
   }
 
+  if (idValida === "calendario") {
+    mensajeDiaSinMigrana.textContent = "";
+    renderizarCalendario();
+  }
+  if (idValida === "estadisticas") renderizarEstadisticas();
+  if (idValida === "informes") renderizarInforme();
+
   window.scrollTo({ top: 0, behavior: "auto" });
 
   // Al usar la navegación, el foco va al título de la nueva sección.
@@ -188,6 +195,7 @@ const botonAnadirMedicamento = document.getElementById(
 
 // Copia de trabajo en memoria; la persistencia es localStorage (ver cargar/persistir).
 const episodios = [];
+const diasSinMigrana = new Set();
 let episodioEnEdicionId = null;
 let datosOriginalesEdicion = null;
 
@@ -326,6 +334,7 @@ try {
 function claveDelPerfil(base, id) {
   return id === PERFIL_ORIGINAL ? base : base + ":perfil:" + id;
 }
+const CLAVE_HISTORIAL = claveDelPerfil("diario-de-migranas:historial:v3", perfilActivoId);
 const CLAVE_EPISODIOS = claveDelPerfil("diario-de-migranas:episodios:v2",perfilActivoId);
 const CLAVE_EPISODIOS_V1 = claveDelPerfil("diario-de-migranas:episodios:v1",perfilActivoId);
 const PREFIJO_CLAVE_RESPALDO = claveDelPerfil("diario-de-migranas:episodios-corruptos:v1",perfilActivoId);
@@ -358,7 +367,7 @@ function actualizarAlertaAlmacenamiento() {
     alertaAlmacenamiento.hidden = false;
   } else if (migracionPendiente) {
     textoAlertaAlmacenamiento.textContent =
-      "La migración de tus datos a la versión 2 está pendiente. Tus registros originales " +
+      "La migración de tus datos está pendiente. Tus registros originales " +
       "se conservan intactos; se reintentará al guardar el siguiente cambio.";
     alertaAlmacenamiento.hidden = false;
   } else if (hayCambiosPendientesDeGuardar) {
@@ -629,25 +638,26 @@ function analizarEpisodiosGuardados(crudo, esVersion1) {
   };
 }
 
-// Verifica leyendo de nuevo la v2 escrita, comparando todos los campos.
+// Verifica leyendo de nuevo el historial v3 escrito, comparando todos los campos.
 function verificarEpisodiosGuardados() {
-  const lectura = leerClaveAlmacenamiento(CLAVE_EPISODIOS);
+  const lectura = leerClaveAlmacenamiento(CLAVE_HISTORIAL);
   if (lectura.estado !== "ok") {
     return false;
   }
-  const analisis = analizarEpisodiosGuardados(lectura.crudo, false);
+  const analisis = analizarHistorialV3(lectura.crudo);
   // Se comparan ambos lados normalizados (todos los campos), porque el
   // orden de las claves en los objetos creados desde el formulario puede
   // diferir del orden canónico sin que los datos sean distintos.
   return (
     analisis.valido &&
     JSON.stringify(analisis.episodios) ===
-      JSON.stringify(episodios.map(normalizarEpisodio))
+      JSON.stringify(episodios.map(normalizarEpisodio)) &&
+    JSON.stringify(analisis.diasSinMigrana) === JSON.stringify([...diasSinMigrana].sort())
   );
 }
 
-// Completa la migración v1 -> v2 cuando no hay datos corruptos en v2:
-// respaldo del texto v1 original, escritura v2 y verificación completa.
+// Completa la migración desde v1 cuando no hay datos corruptos:
+// respaldo del texto v1 original, escritura v3 y verificación completa.
 // La clave v1 se conserva intacta.
 function completarMigracion() {
   if (!migracionPendiente || datosCorruptosPendientes !== null) {
@@ -660,6 +670,24 @@ function completarMigracion() {
 // Si los datos no son válidos, no se tocan: quedan pendientes de
 // respaldo y autorización antes de sustituirlos.
 function cargarEpisodiosGuardados() {
+  const lecturaV3 = leerClaveAlmacenamiento(CLAVE_HISTORIAL);
+  if (lecturaV3.estado === "error") {
+    almacenamientoNoDisponible = true;
+    actualizarAlertaAlmacenamiento();
+    return;
+  }
+  lecturasInicialesEpisodios.set(CLAVE_HISTORIAL, lecturaV3.crudo);
+  if (lecturaV3.estado === "ok") {
+    const analisis = analizarHistorialV3(lecturaV3.crudo);
+    if (analisis.valido) {
+      analisis.episodios.forEach(episodio => episodios.push(episodio));
+      analisis.diasSinMigrana.forEach(dia => diasSinMigrana.add(dia));
+    } else {
+      datosCorruptosPendientes = lecturaV3.crudo;
+    }
+    actualizarAlertaAlmacenamiento();
+    return;
+  }
   const lecturaV2 = leerClaveAlmacenamiento(CLAVE_EPISODIOS);
 
   if (lecturaV2.estado === "error") {
@@ -732,11 +760,11 @@ function cargarEpisodiosGuardados() {
   completarMigracion();
 }
 
-// Guarda el array completo de episodios en v2. Devuelve true si se ha guardado.
+// Guarda episodios y días sin migraña en el historial v3 del perfil.
 // Si había datos corruptos, primero crea una copia de respaldo y pide
-// autorización expresa antes de sustituirlos. Si la migración v1 -> v2 está
+// autorización expresa antes de sustituirlos. Si la migración desde v1 está
 // pendiente, crea antes el respaldo de la v1 y verifica todos los campos
-// al leer de nuevo la v2 escrita. La v1 se conserva como copia original.
+// al leer de nuevo el historial v3. Las claves antiguas se conservan.
 function almacenamientoCoincide(almacenamiento) {
   if (almacenamientoNoDisponible) return false;
   almacenamientoCambio = [...lecturasInicialesEpisodios].some(
@@ -745,11 +773,58 @@ function almacenamientoCoincide(almacenamiento) {
   return !almacenamientoCambio;
 }
 
-function guardarHistorialActivo(almacenamiento, historial) {
-  const crudo = JSON.stringify(historial);
-  almacenamiento.setItem(CLAVE_EPISODIOS, crudo);
-  lecturasInicialesEpisodios.set(CLAVE_EPISODIOS, crudo);
+// Una sola escritura atómica por perfil; las claves v1/v2 se conservan intactas.
+function guardarHistorialActivo(almacenamiento, historial, dias = diasSinMigrana) {
+  const crudo = JSON.stringify({
+    version: 3,
+    episodios: historial.map(normalizarEpisodio),
+    diasSinMigrana: filtrarDiasSinMigrana(dias, historial),
+  });
+  almacenamiento.setItem(CLAVE_HISTORIAL, crudo);
+  lecturasInicialesEpisodios.set(CLAVE_HISTORIAL, crudo);
+  lecturasInicialesEpisodios.delete(CLAVE_EPISODIOS);
   lecturasInicialesEpisodios.delete(CLAVE_EPISODIOS_V1);
+}
+
+function validarDiasSinMigrana(lista) {
+  if (!Array.isArray(lista) || new Set(lista).size !== lista.length) return false;
+  const hoy = claveDia(new Date());
+  return lista.every(dia => typeof dia === "string" && parsearFechaLocal(dia) !== null && dia <= hoy);
+}
+
+// Misma convención [inicio, fin) del calendario; un episodio de duración cero cuenta.
+function diaTieneEpisodio(clave, historial = episodios) {
+  const desde = parsearFechaLocal(clave);
+  const hasta = sumarDiasLocales(desde, 1);
+  return historial.some(episodio => {
+    const inicio = new Date(episodio.inicio);
+    const fin = obtenerFinEfectivo(episodio);
+    return fin <= inicio ? inicio >= desde && inicio < hasta : inicio < hasta && fin > desde;
+  });
+}
+
+function filtrarDiasSinMigrana(dias, historial = episodios) {
+  return [...new Set(dias)].filter(dia => !diaTieneEpisodio(dia, historial)).sort();
+}
+
+function reconciliarDiasSinMigrana() {
+  const validos = filtrarDiasSinMigrana(diasSinMigrana);
+  const retirados = diasSinMigrana.size - validos.length;
+  diasSinMigrana.clear();
+  validos.forEach(dia => diasSinMigrana.add(dia));
+  return retirados;
+}
+
+function analizarHistorialV3(crudo) {
+  try {
+    const datos = JSON.parse(crudo);
+    if (datos?.version !== 3 || !validarDiasSinMigrana(datos.diasSinMigrana)) return { valido: false };
+    const analisis = analizarEpisodiosGuardados(JSON.stringify(datos.episodios), false);
+    if (!analisis.valido) return { valido: false };
+    return { ...analisis, diasSinMigrana: filtrarDiasSinMigrana(datos.diasSinMigrana, analisis.episodios) };
+  } catch (error) {
+    return { valido: false };
+  }
 }
 
 function persistirEpisodios() {
@@ -1447,6 +1522,11 @@ formulario.addEventListener("submit", (evento) => {
     return;
   }
 
+  const diasEnConflicto = [...diasSinMigrana].filter(dia => diaTieneEpisodio(dia, [datos]));
+  if (diasEnConflicto.length && !window.confirm(
+    `Este episodio afecta a ${diasEnConflicto.length} día(s) marcado(s) sin migraña. Si continúas, se retirarán esas marcas y prevalecerá el episodio. ¿Continuar?`
+  )) return;
+
   ocultarErrorFormulario();
 
   if (episodioEnEdicionId) {
@@ -1780,6 +1860,8 @@ function renderizarUltimoEpisodio() {
 }
 
 function renderizarEpisodios() {
+  mensajeDiaSinMigrana.textContent = "";
+  reconciliarDiasSinMigrana();
   renderizarListaEpisodios();
   renderizarUltimoEpisodio();
   renderizarCalendario();
@@ -2073,10 +2155,10 @@ function obtenerPeriodo(tipoSeleccionado, periodoPersonalizado) {
         hastaExcl: manana,
       };
     case "todo": {
-      if (episodios.length === 0) {
+      if (episodios.length === 0 && diasSinMigrana.size === 0) {
         return { tipo, desde: hoy, hastaExcl: manana };
       }
-      const inicios = episodios.map((episodio) => new Date(episodio.inicio));
+      const inicios = [...episodios.map((episodio) => new Date(episodio.inicio)), ...[...diasSinMigrana].map(parsearFechaLocal)];
       const primero = new Date(Math.min(...inicios));
       const ultimo = new Date(Math.max(...inicios));
       let hastaExcl = sumarDiasLocales(ultimo, 1);
@@ -2176,6 +2258,25 @@ function calcularHorasRegistradasMinutos(desde, hastaExcl) {
   return Math.floor(totalMs / 60000);
 }
 
+// Solo días transcurridos (incluido hoy). Un día sin datos no es un día sin migraña.
+function calcularCobertura(desde, hastaExcl) {
+  const limite = sumarDiasLocales(new Date(), 1);
+  const fin = hastaExcl < limite ? hastaExcl : limite;
+  const total = Math.max(0, diferenciaDiasLocales(desde, fin));
+  const con = new Set();
+  if (total > 0) {
+    episodios.forEach(e => obtenerDiasAfectadosEnPeriodo(e, desde, fin).forEach(d => con.add(claveDia(d))));
+  }
+  const sin = [...diasSinMigrana].filter(dia => {
+    const fecha = parsearFechaLocal(dia);
+    return fecha >= desde && fecha < fin && !con.has(dia);
+  }).sort();
+  const registrados = con.size + sin.length;
+  return { con: con.size, sin: sin.length, sinRegistro: total - registrados,
+    total, registrados, fechasSin: sin, cobertura: total ? registrados / total : null,
+    porcentajeSin: registrados ? sin.length / registrados : null };
+}
+
 function calcularIndicadores(desde, hastaExcl) {
   const iniciados = episodiosIniciadosEnPeriodo(desde, hastaExcl);
   const diasSet = new Set();
@@ -2246,6 +2347,7 @@ function calcularIndicadores(desde, hastaExcl) {
   return {
     iniciados: iniciados.length,
     diasConMigranas: diasSet.size,
+    cobertura: calcularCobertura(desde, hastaExcl),
     intensidadMedia,
     intensidadMaxima,
     duracionMediaMinutos,
@@ -2690,7 +2792,7 @@ function renderizarEstadisticas() {
   const ultimoDia = sumarDiasLocales(periodo.hastaExcl, -1);
   const totalDias = diferenciaDiasLocales(periodo.desde, periodo.hastaExcl);
   etiquetaPeriodoStats.textContent =
-    periodo.tipo === "todo" && episodios.length === 0
+    periodo.tipo === "todo" && episodios.length === 0 && diasSinMigrana.size === 0
       ? "Todo el historial · Sin registros"
       : `${formatearDiaCorto(periodo.desde)} – ${formatearDiaCorto(ultimoDia)} · ${totalDias} días` +
         (periodoAnterior
@@ -2712,6 +2814,16 @@ function renderizarEstadisticas() {
     "Días únicos afectados calculados en el periodo"
   );
   asignarDeltaKpi("days", indicadores.diasConMigranas, previos?.diasConMigranas);
+
+  const cobertura = indicadores.cobertura;
+  asignarValorKpi("days-free", String(cobertura.sin), "Días marcados expresamente sin migraña");
+  asignarDeltaKpi("days-free", cobertura.sin, previos?.cobertura.sin);
+  asignarValorKpi("days-unknown", String(cobertura.sinRegistro), "Días transcurridos sin información");
+  asignarDeltaKpi("days-unknown", cobertura.sinRegistro, previos?.cobertura.sinRegistro);
+  asignarValorKpi("coverage", cobertura.cobertura === null ? "—" : formatearPorcentaje(cobertura.cobertura),
+    `${cobertura.registrados} de ${cobertura.total} días transcurridos con información`);
+  asignarValorKpi("days-free-percent", cobertura.porcentajeSin === null ? "—" : formatearPorcentaje(cobertura.porcentajeSin),
+    "Sobre días con información, no sobre todos los días del periodo");
 
   const nIniciados = indicadores.iniciados;
   asignarValorKpi(
@@ -3379,7 +3491,7 @@ function renderizarInforme() {
   vistaPreviaInforme.textContent = "";
 
   const tituloPrincipal = document.createElement("h3");
-  tituloPrincipal.textContent = "Informe de episodios de migraña";
+  tituloPrincipal.textContent = "Informe de seguimiento de migraña";
   vistaPreviaInforme.appendChild(tituloPrincipal);
 
   const nombrePaciente = entradaPacienteInforme.value.trim();
@@ -3433,6 +3545,10 @@ function renderizarInforme() {
     const filas = [
       ["Episodios iniciados", String(indicadores.iniciados)],
       ["Días con migraña registrados", String(indicadores.diasConMigranas)],
+      ["Días sin migraña confirmados", String(indicadores.cobertura.sin)],
+      ["Días sin registrar", String(indicadores.cobertura.sinRegistro)],
+      ["Cobertura del registro", indicadores.cobertura.cobertura === null ? "—" : `${formatearPorcentaje(indicadores.cobertura.cobertura)} (${indicadores.cobertura.registrados} de ${indicadores.cobertura.total} días transcurridos)`],
+      ["Días sin migraña entre los registrados", indicadores.cobertura.porcentajeSin === null ? "—" : formatearPorcentaje(indicadores.cobertura.porcentajeSin)],
       [
         "Intensidad media",
         indicadores.intensidadMedia === null
@@ -3492,6 +3608,12 @@ function renderizarInforme() {
     });
 
     seccion.appendChild(lista);
+    seccion.appendChild(crearTextoInforme("p", "report-meta",
+      "Los días sin registrar no se consideran días sin migraña. Hoy puede ser provisional. Los días futuros no cuentan para la cobertura."));
+    if (indicadores.cobertura.fechasSin.length) {
+      seccion.appendChild(crearTextoInforme("p", "report-meta",
+        "Fechas confirmadas sin migraña: " + indicadores.cobertura.fechasSin.map(dia => formatearDiaCorto(parsearFechaLocal(dia))).join("; ")));
+    }
     vistaPreviaInforme.appendChild(seccion);
   }
 
@@ -3957,7 +4079,8 @@ function generarCopiaJson() {
   return JSON.stringify(
     {
       aplicacion: "diario-de-migranas",
-      version: 2,
+      version: 3,
+      diasSinMigrana: filtrarDiasSinMigrana(diasSinMigrana),
       exportadoEn: new Date().toISOString(),
       episodios: episodios.map(normalizarEpisodio),
     },
@@ -4029,6 +4152,7 @@ function esFechaHoraLocalImportada(texto) {
 
 function validarDatosImportados(datos) {
   let normalizados = null;
+  let dias = null;
 
   if (Array.isArray(datos)) {
     normalizados =
@@ -4046,7 +4170,13 @@ function validarDatosImportados(datos) {
       return { valido: false, mensaje: "El archivo no contiene una lista de episodios." };
     }
 
-    if (datos.version === 2) {
+    if (datos.version === 3) {
+      if (!validarDiasSinMigrana(datos.diasSinMigrana)) {
+        return { valido: false, mensaje: "La lista de días sin migraña contiene fechas no válidas, futuras o duplicadas." };
+      }
+      dias = [...datos.diasSinMigrana].sort();
+      normalizados = validarYNormalizarListaImportada(datos.episodios, false);
+    } else if (datos.version === 2) {
       normalizados = validarYNormalizarListaImportada(datos.episodios, false);
     } else if (datos.version === 1) {
       normalizados = validarYNormalizarListaImportada(datos.episodios, true);
@@ -4059,11 +4189,14 @@ function validarDatosImportados(datos) {
     return {
       valido: false,
       mensaje:
-        "El archivo no contiene episodios válidos en formato v1 o v2, o incluye identificadores duplicados.",
+        "El archivo no contiene episodios válidos en formato v1, v2 o v3, o incluye identificadores duplicados.",
     };
   }
 
-  return { valido: true, episodios: normalizados };
+  if (dias !== null && filtrarDiasSinMigrana(dias, normalizados).length !== dias.length) {
+    return { valido: false, mensaje: "El archivo contiene días sin migraña que coinciden con episodios. No se ha aplicado." };
+  }
+  return { valido: true, episodios: normalizados, diasSinMigrana: dias };
 }
 
 function resumirImportacion(episodiosImportados) {
@@ -4131,6 +4264,8 @@ async function leerArchivoImportado(archivo) {
 
   importacionPendiente = {
     episodios: resultado.episodios,
+    diasSinMigrana: resultado.diasSinMigrana,
+    lecturaV3: leerClaveAlmacenamiento(CLAVE_HISTORIAL),
     lecturaV2: leerClaveAlmacenamiento(CLAVE_EPISODIOS),
     lecturaV1: leerClaveAlmacenamiento(CLAVE_EPISODIOS_V1),
   };
@@ -4143,7 +4278,11 @@ async function leerArchivoImportado(archivo) {
   resumenImportacion.textContent =
     `Archivo: ${archivo.name} · ${resultado.episodios.length} episodios y ${resumen.tomas} tomas. ` +
     `Nuevos: ${resumen.nuevos} · Idénticos ya existentes: ${resumen.identicos} · ` +
-    `Conflictos con el mismo identificador: ${resumen.conflictos}.` + fechas;
+    `Conflictos con el mismo identificador: ${resumen.conflictos}.` + fechas +
+    (resultado.diasSinMigrana === null
+      ? " Copia antigua sin información de días sin migraña: se conservarán las marcas actuales que no entren en conflicto."
+      : ` Días sin migraña en el archivo: ${resultado.diasSinMigrana.length}.`) +
+    " Los episodios prevalecen sobre cualquier marca sin migraña incompatible.";
   panelImportacion.hidden = false;
   mostrarMensajeInforme(
     "Archivo válido. Revisa el resumen y elige cómo aplicarlo.",
@@ -4164,6 +4303,9 @@ function aplicarImportacion(modo) {
   if (sustituir) {
     const confirma = window.confirm(
       `Se sustituirán los ${episodios.length} registros actuales por los ${importacionPendiente.episodios.length} del archivo. ` +
+        (importacionPendiente.diasSinMigrana === null
+        ? "La copia antigua no contiene días sin migraña; se conservarán los actuales compatibles. "
+        : `También se sustituirán los días sin migraña por los ${importacionPendiente.diasSinMigrana.length} del archivo. `) +
         "Se creará una copia de seguridad local. Si estás editando un episodio, se cerrará esa edición y se descartarán sus cambios sin guardar. ¿Quieres continuar?"
     );
     if (!confirma) {
@@ -4182,14 +4324,25 @@ function aplicarImportacion(modo) {
     return;
   }
 
+  const diasCandidatos = new Set(sustituir && importacionPendiente.diasSinMigrana !== null
+    ? importacionPendiente.diasSinMigrana
+    : [...diasSinMigrana, ...(importacionPendiente.diasSinMigrana ?? [])]);
+  const diasResultado = filtrarDiasSinMigrana(diasCandidatos, resultado);
+  const marcasRetiradas = diasCandidatos.size - diasResultado.length;
+  if (marcasRetiradas && !window.confirm(
+    `Hay ${marcasRetiradas} día(s) sin migraña que coinciden con episodios tras la importación. Se conservarán los episodios y se retirarán esas marcas. ¿Continuar?`
+  )) return;
+
   // La escritura de la clave activa es la última operación que puede fallar.
   // La memoria y las vistas solo cambian después de que setItem termine.
   try {
     const almacenamiento = window.localStorage;
+    const crudoV3 = almacenamiento.getItem(CLAVE_HISTORIAL);
     const crudoV2 = almacenamiento.getItem(CLAVE_EPISODIOS);
     const crudoV1 = almacenamiento.getItem(CLAVE_EPISODIOS_V1);
-    const { lecturaV1, lecturaV2 } = importacionPendiente;
+    const { lecturaV1, lecturaV2, lecturaV3 } = importacionPendiente;
     if (!almacenamientoCoincide(almacenamiento) || lecturaV1.estado === "error" ||
+        lecturaV3.estado === "error" || lecturaV3.crudo !== crudoV3 ||
         lecturaV2.estado === "error" || lecturaV1.crudo !== crudoV1 ||
         lecturaV2.crudo !== crudoV2) {
       actualizarAlertaAlmacenamiento();
@@ -4201,6 +4354,9 @@ function aplicarImportacion(modo) {
       const marca = generarIdentificadorUnico();
       if (sustituir) {
         almacenamiento.setItem(`${PREFIJO_RESPALDO_IMPORTACION}:${marca}`, generarCopiaJson());
+        if (datosCorruptosPendientes !== null && crudoV3 !== null) {
+          almacenamiento.setItem(`${PREFIJO_RESPALDO_IMPORTACION}:${marca}:v3-original`, crudoV3);
+        }
         if (datosCorruptosPendientes !== null && crudoV2 !== null) {
           almacenamiento.setItem(`${PREFIJO_RESPALDO_IMPORTACION}:${marca}:v2-original`, crudoV2);
         }
@@ -4209,7 +4365,7 @@ function aplicarImportacion(modo) {
         almacenamiento.setItem(`${PREFIJO_RESPALDO_IMPORTACION}:${marca}:v1-original`, crudoV1);
       }
     }
-    guardarHistorialActivo(almacenamiento, resultado);
+    guardarHistorialActivo(almacenamiento, resultado, diasResultado);
   } catch (error) {
     mostrarMensajeInforme(
       "No se ha podido guardar la importación o su copia previa. Tus registros anteriores se conservan.",
@@ -4220,6 +4376,8 @@ function aplicarImportacion(modo) {
 
   episodios.length = 0;
   resultado.forEach((episodio) => episodios.push(episodio));
+  diasSinMigrana.clear();
+  diasResultado.forEach(dia => diasSinMigrana.add(dia));
   datosCorruptosPendientes = null;
   respaldoCorruptoCreado = false;
   migracionPendiente = false;
@@ -4237,9 +4395,10 @@ function aplicarImportacion(modo) {
   entradaImportacion.value = "";
 
   mostrarMensajeInforme(
-    modo === "fusionar"
+    (modo === "fusionar"
       ? `Importación fusionada: ${resumen.nuevos} episodios añadidos; ${resumen.identicos} idénticos omitidos; ${resumen.conflictos} conflictos conservados sin cambios.`
-      : `Importación completada: se han sustituido los registros por ${importados.length} episodios del archivo.`,
+      : `Importación completada: se han sustituido los registros por ${importados.length} episodios del archivo.`) +
+      ` Días sin migraña guardados: ${diasResultado.length}; marcas incompatibles retiradas: ${marcasRetiradas}.`,
     false
   );
 }
@@ -4421,6 +4580,8 @@ const detalleSubtitulo = document.getElementById("calendar-detail-subtitle");
 const detalleVacio = document.getElementById("calendar-detail-empty");
 const detalleVacioTexto = document.getElementById("calendar-detail-empty-text");
 const detalleLista = document.getElementById("calendar-detail-list");
+const botonDiaSinMigrana = document.getElementById("calendar-free-button");
+const mensajeDiaSinMigrana = document.getElementById("calendar-free-message");
 const botonRegistrarDesdeDia = document.getElementById(
   "calendar-register-button"
 );
@@ -4546,6 +4707,7 @@ function renderizarDetalleDia() {
     detalleVacioTexto.textContent =
       "Selecciona un día del calendario para ver sus episodios o registrar uno nuevo.";
     botonRegistrarDesdeDia.hidden = true;
+    botonDiaSinMigrana.hidden = true;
     return;
   }
 
@@ -4565,6 +4727,9 @@ function renderizarDetalleDia() {
     episodioAfectaDia(episodio, fechaDia)
   );
 
+  const marcadoSin = diasSinMigrana.has(diaSeleccionadoISO) && afectados.length === 0;
+  botonDiaSinMigrana.hidden = esFutura || afectados.length > 0;
+  botonDiaSinMigrana.textContent = marcadoSin ? "Quitar marca sin migraña" : "Marcar día sin migraña";
   if (afectados.length > 0) {
     const maxima = Math.max(...afectados.map((episodio) => episodio.intensidad));
     detalleSubtitulo.textContent =
@@ -4579,17 +4744,38 @@ function renderizarDetalleDia() {
   } else {
     detalleSubtitulo.textContent = esFutura
       ? "Fecha futura: todavía no se pueden registrar episodios."
-      : "Sin episodios registrados que afecten a este día.";
+      : marcadoSin ? "Día confirmado sin migraña." : "Día sin registrar.";
     detalleVacio.hidden = false;
     detalleVacioTexto.textContent = esFutura
       ? "Todavía no se pueden registrar episodios en fechas futuras."
-      : "La ausencia de registros en este día no significa ausencia de dolor.";
+      : marcadoSin ? "Has indicado que no tuviste migraña este día. Puedes quitar la marca si te equivocaste." : "La ausencia de registros en este día no significa ausencia de dolor.";
   }
 
   botonRegistrarDesdeDia.hidden = esFutura;
   if (!esFutura) {
     botonRegistrarDesdeDia.textContent =
       `Registrar episodio el ${formatearFecha(fechaDia, { day: "numeric", month: "long" })}`;
+  }
+}
+
+function alternarDiaSinMigrana() {
+  const dia = diaSeleccionadoISO;
+  if (!dia || dia > claveDia(new Date()) || diaTieneEpisodio(dia)) return;
+  const quitar = diasSinMigrana.has(dia);
+  const pendientesAnteriores = hayCambiosPendientesDeGuardar;
+  if (quitar) diasSinMigrana.delete(dia);
+  else diasSinMigrana.add(dia);
+  if (persistirEpisodios()) {
+    renderizarEpisodios();
+    mensajeDiaSinMigrana.textContent = quitar ? "Marca retirada. El día queda sin registrar." : "Día sin migraña guardado.";
+  } else {
+    // No mostrar como confirmado un cambio que no pudo guardarse.
+    if (quitar) diasSinMigrana.add(dia);
+    else diasSinMigrana.delete(dia);
+    hayCambiosPendientesDeGuardar = pendientesAnteriores;
+    actualizarAlertaAlmacenamiento();
+    renderizarEpisodios();
+    mensajeDiaSinMigrana.textContent = "No se pudo guardar el cambio. La marca anterior se conserva.";
   }
 }
 
@@ -4646,6 +4832,9 @@ function renderizarCalendario() {
   resumenIniciados.textContent = String(resumen.iniciados);
   resumenDiasConMigranas.textContent = String(resumen.diasConMigranas);
   resumenEnCurso.textContent = String(resumen.enCurso);
+  const cobertura = calcularCobertura(new Date(anio, mes, 1), new Date(anio, mes + 1, 1));
+  document.getElementById("summary-free-days").textContent = String(cobertura.sin);
+  document.getElementById("summary-unknown-days").textContent = String(cobertura.sinRegistro);
 
   rejillaCalendario.textContent = "";
 
@@ -4664,6 +4853,8 @@ function renderizarCalendario() {
     const clave = claveDia(fecha);
     const esHoy = clave === claveHoy;
     const datos = datosPorDia.get(clave);
+    const sinMigrana = !datos && diasSinMigrana.has(clave);
+    const esFuturo = clave > claveHoy;
     const estaSeleccionado = clave === diaSeleccionadoISO;
 
     const celda = document.createElement("button");
@@ -4671,7 +4862,7 @@ function renderizarCalendario() {
     celda.dataset.fecha = clave;
     celda.className =
       "calendar-day" +
-      (datos ? " has-episodes" : "") +
+      (datos ? " has-episodes" : sinMigrana ? " is-migraine-free" : esFuturo ? " is-future" : "") +
       (esHoy ? " is-today" : "") +
       (estaSeleccionado ? " is-selected" : "");
     if (datos) {
@@ -4695,7 +4886,7 @@ function renderizarCalendario() {
       `${fechaCompleta}${esHoy ? ", hoy" : ""}: ${
         datos
           ? `${datos.episodios.length} ${datos.episodios.length === 1 ? "episodio" : "episodios"}, intensidad máxima ${datos.intensidadMaxima} de los episodios registrados que afectan a este día`
-          : "sin episodios registrados"
+          : sinMigrana ? "sin migraña confirmado" : esFuturo ? "fecha futura" : "día sin registrar"
       }`
     );
 
@@ -4721,7 +4912,16 @@ function renderizarCalendario() {
       }
     }
 
+    if (sinMigrana) {
+      const marca = document.createElement("span");
+      marca.className = "calendar-free-mark";
+      marca.setAttribute("aria-hidden", "true");
+      marca.textContent = "✓";
+      celda.appendChild(marca);
+    }
+
     celda.addEventListener("click", () => {
+      mensajeDiaSinMigrana.textContent = "";
       diaSeleccionadoISO = clave;
       renderizarCalendario();
 
@@ -4744,23 +4944,28 @@ function renderizarCalendario() {
 }
 
 botonMesAnterior.addEventListener("click", () => {
+  mensajeDiaSinMigrana.textContent = "";
   fechaVisible.setMonth(fechaVisible.getMonth() - 1);
   diaSeleccionadoISO = null;
   renderizarCalendario();
 });
 
 botonMesSiguiente.addEventListener("click", () => {
+  mensajeDiaSinMigrana.textContent = "";
   fechaVisible.setMonth(fechaVisible.getMonth() + 1);
   diaSeleccionadoISO = null;
   renderizarCalendario();
 });
 
 botonHoy.addEventListener("click", () => {
+  mensajeDiaSinMigrana.textContent = "";
   fechaVisible = new Date();
   fechaVisible.setDate(1);
   diaSeleccionadoISO = claveDia(new Date());
   renderizarCalendario();
 });
+
+botonDiaSinMigrana.addEventListener("click", alternarDiaSinMigrana);
 
 botonRegistrarDesdeDia.addEventListener(
   "click",

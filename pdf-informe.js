@@ -57,7 +57,7 @@ function crearPdfInforme(vistaPrevia) {
 
   recorrer(vistaPrevia);
   let posicion = margen;
-  pdf.setProperties({ title: "Informe de episodios de migraña" });
+  pdf.setProperties({ title: "Informe de seguimiento de migraña" });
 
   bloques.forEach(({ lineas, estilo }, indice) => {
     const reserva = estilo.titulo ? lineas.length * estilo.paso + estilo.despues : estilo.paso;

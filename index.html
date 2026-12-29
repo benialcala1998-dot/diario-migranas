@@ -771,6 +771,14 @@
             <span class="calendar-summary-value" id="summary-migraine-days">0</span>
           </div>
           <div class="calendar-summary-item">
+            <span class="calendar-summary-label">Días sin migraña confirmados</span>
+            <span class="calendar-summary-value" id="summary-free-days">0</span>
+          </div>
+          <div class="calendar-summary-item">
+            <span class="calendar-summary-label">Días transcurridos sin registrar</span>
+            <span class="calendar-summary-value" id="summary-unknown-days">0</span>
+          </div>
+          <div class="calendar-summary-item">
             <span class="calendar-summary-label">En curso este mes</span>
             <span class="calendar-summary-value" id="summary-ongoing">0</span>
           </div>
@@ -792,6 +800,10 @@
             <span>Día sin registros</span>
           </div>
           <div class="legend-item">
+            <span class="legend-swatch legend-free" aria-hidden="true">✓</span>
+            <span>Día sin migraña confirmado</span>
+          </div>
+          <div class="legend-item">
             <span class="legend-scale" aria-hidden="true"><span>1</span><span class="legend-gradient"></span><span>10</span></span>
             <span>Intensidad máxima de los episodios que afectan al día</span>
           </div>
@@ -807,7 +819,7 @@
         <p class="calendar-clarification">
           La intensidad mostrada en cada día es el máximo entre los episodios registrados
           que afectan a ese día; no es una medición independiente de cada día.
-          Un día sin registros no significa un día sin dolor.
+          Un día sin registros no significa un día sin dolor. Marca los días sin migraña de forma expresa; hoy es provisional hasta que termine el día. Los días futuros no cuentan.
         </p>
 
         <div class="calendar-detail" id="calendar-detail" aria-live="polite">
@@ -818,8 +830,12 @@
                 Elige un día para ver sus episodios registrados.
               </p>
             </div>
-            <button class="button button-primary calendar-register-button" id="calendar-register-button" type="button" hidden></button>
+            <div class="calendar-detail-actions">
+              <button class="button button-secondary" id="calendar-free-button" type="button" hidden></button>
+              <button class="button button-primary calendar-register-button" id="calendar-register-button" type="button" hidden></button>
+            </div>
           </div>
+          <p class="calendar-free-message" id="calendar-free-message" role="status"></p>
           <div class="empty-state empty-state-compact" id="calendar-detail-empty">
             <span class="empty-icon" aria-hidden="true">
               <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
@@ -888,6 +904,30 @@
           <span class="kpi-value" id="kpi-days">—</span>
           <span class="kpi-note" id="kpi-days-note"></span>
           <span class="kpi-delta" id="kpi-days-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Días sin migraña confirmados</span>
+          <span class="kpi-value" id="kpi-days-free">—</span>
+          <span class="kpi-note" id="kpi-days-free-note"></span>
+          <span class="kpi-delta" id="kpi-days-free-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Días sin registrar</span>
+          <span class="kpi-value" id="kpi-days-unknown">—</span>
+          <span class="kpi-note" id="kpi-days-unknown-note"></span>
+          <span class="kpi-delta" id="kpi-days-unknown-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">Cobertura del registro</span>
+          <span class="kpi-value" id="kpi-coverage">—</span>
+          <span class="kpi-note" id="kpi-coverage-note"></span>
+          <span class="kpi-delta" id="kpi-coverage-delta" hidden></span>
+        </article>
+        <article class="panel kpi-card">
+          <span class="kpi-label">% sin migraña entre días registrados</span>
+          <span class="kpi-value" id="kpi-days-free-percent">—</span>
+          <span class="kpi-note" id="kpi-days-free-percent-note"></span>
+          <span class="kpi-delta" id="kpi-days-free-percent-delta" hidden></span>
         </article>
         <article class="panel kpi-card">
           <span class="kpi-label">Intensidad media</span>
@@ -1166,9 +1206,9 @@
           <div class="report-backup">
             <h4>Copia de seguridad</h4>
             <p class="panel-description">
-              Exporta todos tus registros en JSON o importa una copia validando antes
+              Exporta los episodios y días sin migraña del perfil activo en JSON o importa una copia validando antes
               cualquier cambio. Fusionar conserva los registros actuales; sustituir
-              solo se hace tras confirmar y crear una copia previa.
+              solo se hace tras confirmar y crear una copia previa. Las copias antiguas sin días confirmados conservan las marcas compatibles del perfil.
             </p>
             <div class="report-actions">
               <button class="button button-secondary" id="report-export-json-button" type="button">
@@ -1288,7 +1328,7 @@
     </section>
 
     <footer class="app-footer">
-      <p>Diario de Migrañas · Versión 1.1.0</p>
+      <p>Diario de Migrañas · Versión 1.2.0</p>
     </footer>
   </main>
 </body>
