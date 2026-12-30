@@ -1,0 +1,811 @@
+﻿{
+    "aplicacion":  "diario-de-migranas",
+    "version":  3,
+    "exportadoEn":  "2026-12-01T00:00:00Z",
+    "episodios":  [
+                      {
+                          "id":  "demo-001",
+                          "inicio":  "2026-09-02T10:00",
+                          "fin":  "2026-09-02T13:00",
+                          "estado":  "finalizado",
+                          "intensidad":  4,
+                          "aura":  "si",
+                          "sintomas":  [
+
+                                       ],
+                          "impacto":  "ninguno",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Deshidratación",
+                                                          "Estrés"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-002",
+                          "inicio":  "2026-09-03T09:00",
+                          "fin":  "2026-09-03T12:00",
+                          "estado":  "finalizado",
+                          "intensidad":  7,
+                          "aura":  null,
+                          "sintomas":  [
+
+                                       ],
+                          "impacto":  "limitado",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Deshidratación",
+                                                          "Estrés"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-003",
+                          "inicio":  "2026-09-05T06:00",
+                          "fin":  "2026-09-05T14:00",
+                          "estado":  "finalizado",
+                          "intensidad":  9,
+                          "aura":  "si",
+                          "sintomas":  [
+                                           "nauseas",
+                                           "fonofobia",
+                                           "fotofobia"
+                                       ],
+                          "impacto":  "limitado",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Estrés"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-004",
+                          "inicio":  "2026-09-06T07:00",
+                          "fin":  "2026-09-06T11:00",
+                          "estado":  "finalizado",
+                          "intensidad":  9,
+                          "aura":  "no",
+                          "sintomas":  [
+                                           "fotofobia",
+                                           "nauseas"
+                                       ],
+                          "impacto":  null,
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Estrés",
+                                                          "Falta de sueño"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-005",
+                          "inicio":  "2026-09-07T10:00",
+                          "fin":  "2026-09-07T18:00",
+                          "estado":  "finalizado",
+                          "intensidad":  8,
+                          "aura":  null,
+                          "sintomas":  [
+                                           "fonofobia",
+                                           "nauseas"
+                                       ],
+                          "impacto":  "ninguno",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-006",
+                          "inicio":  "2026-09-13T13:00",
+                          "fin":  "2026-09-13T20:00",
+                          "estado":  "finalizado",
+                          "intensidad":  9,
+                          "aura":  "no",
+                          "sintomas":  [
+                                           "nauseas"
+                                       ],
+                          "impacto":  "incapacidad",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-007",
+                          "inicio":  "2026-09-17T08:00",
+                          "fin":  "2026-09-17T14:00",
+                          "estado":  "finalizado",
+                          "intensidad":  8,
+                          "aura":  "si",
+                          "sintomas":  [
+                                           "mareos"
+                                       ],
+                          "impacto":  null,
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Falta de sueño"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-008",
+                          "inicio":  "2026-09-21T06:00",
+                          "fin":  "2026-09-21T14:00",
+                          "estado":  "finalizado",
+                          "intensidad":  5,
+                          "aura":  "no",
+                          "sintomas":  [
+                                           "fotofobia",
+                                           "mareos"
+                                       ],
+                          "impacto":  "incapacidad",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-009",
+                          "inicio":  "2026-09-23T13:00",
+                          "fin":  "2026-09-23T16:00",
+                          "estado":  "finalizado",
+                          "intensidad":  5,
+                          "aura":  "si",
+                          "sintomas":  [
+                                           "nauseas"
+                                       ],
+                          "impacto":  null,
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Deshidratación",
+                                                          "Falta de sueño"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-010",
+                          "inicio":  "2026-09-24T08:00",
+                          "fin":  "2026-09-24T14:00",
+                          "estado":  "finalizado",
+                          "intensidad":  6,
+                          "aura":  "si",
+                          "sintomas":  [
+
+                                       ],
+                          "impacto":  "ninguno",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-011",
+                          "inicio":  "2026-09-28T12:00",
+                          "fin":  "2026-09-28T18:00",
+                          "estado":  "finalizado",
+                          "intensidad":  6,
+                          "aura":  null,
+                          "sintomas":  [
+                                           "fotofobia",
+                                           "nauseas"
+                                       ],
+                          "impacto":  "ninguno",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Luces intensas",
+                                                          "Deshidratación"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-012",
+                          "inicio":  "2026-09-29T10:00",
+                          "fin":  "2026-09-29T15:00",
+                          "estado":  "finalizado",
+                          "intensidad":  4,
+                          "aura":  "no",
+                          "sintomas":  [
+
+                                       ],
+                          "impacto":  "incapacidad",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Falta de sueño",
+                                                          "Luces intensas"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-013",
+                          "inicio":  "2026-10-02T14:00",
+                          "fin":  "2026-10-02T20:00",
+                          "estado":  "finalizado",
+                          "intensidad":  4,
+                          "aura":  "si",
+                          "sintomas":  [
+                                           "fonofobia",
+                                           "nauseas"
+                                       ],
+                          "impacto":  "ninguno",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Luces intensas",
+                                                          "Falta de sueño"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-014",
+                          "inicio":  "2026-10-03T11:00",
+                          "fin":  "2026-10-03T19:00",
+                          "estado":  "finalizado",
+                          "intensidad":  9,
+                          "aura":  "no",
+                          "sintomas":  [
+                                           "fotofobia"
+                                       ],
+                          "impacto":  "limitado",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Estrés",
+                                                          "Deshidratación"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-015",
+                          "inicio":  "2026-10-08T13:00",
+                          "fin":  "2026-10-08T19:00",
+                          "estado":  "finalizado",
+                          "intensidad":  4,
+                          "aura":  "no",
+                          "sintomas":  [
+                                           "fonofobia",
+                                           "nauseas",
+                                           "fotofobia"
+                                       ],
+                          "impacto":  "incapacidad",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Luces intensas"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-016",
+                          "inicio":  "2026-10-11T09:00",
+                          "fin":  "2026-10-11T11:00",
+                          "estado":  "finalizado",
+                          "intensidad":  5,
+                          "aura":  "si",
+                          "sintomas":  [
+                                           "fonofobia"
+                                       ],
+                          "impacto":  "ninguno",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-017",
+                          "inicio":  "2026-10-13T07:00",
+                          "fin":  "2026-10-13T09:00",
+                          "estado":  "finalizado",
+                          "intensidad":  9,
+                          "aura":  "no",
+                          "sintomas":  [
+
+                                       ],
+                          "impacto":  "limitado",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Deshidratación"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-018",
+                          "inicio":  "2026-10-14T08:00",
+                          "fin":  "2026-10-14T15:00",
+                          "estado":  "finalizado",
+                          "intensidad":  7,
+                          "aura":  null,
+                          "sintomas":  [
+                                           "fonofobia",
+                                           "mareos",
+                                           "nauseas"
+                                       ],
+                          "impacto":  "limitado",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-019",
+                          "inicio":  "2026-10-15T12:00",
+                          "fin":  "2026-10-15T16:00",
+                          "estado":  "finalizado",
+                          "intensidad":  6,
+                          "aura":  "no",
+                          "sintomas":  [
+                                           "fotofobia",
+                                           "nauseas",
+                                           "mareos"
+                                       ],
+                          "impacto":  "ninguno",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Luces intensas"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-020",
+                          "inicio":  "2026-10-17T09:00",
+                          "fin":  "2026-10-17T12:00",
+                          "estado":  "finalizado",
+                          "intensidad":  7,
+                          "aura":  "no",
+                          "sintomas":  [
+                                           "mareos"
+                                       ],
+                          "impacto":  "limitado",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Deshidratación"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-021",
+                          "inicio":  "2026-10-18T07:00",
+                          "fin":  "2026-10-18T12:00",
+                          "estado":  "finalizado",
+                          "intensidad":  9,
+                          "aura":  null,
+                          "sintomas":  [
+
+                                       ],
+                          "impacto":  "ninguno",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Estrés",
+                                                          "Deshidratación"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-022",
+                          "inicio":  "2026-10-21T13:00",
+                          "fin":  "2026-10-21T18:00",
+                          "estado":  "finalizado",
+                          "intensidad":  4,
+                          "aura":  "no",
+                          "sintomas":  [
+
+                                       ],
+                          "impacto":  "limitado",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Estrés"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-023",
+                          "inicio":  "2026-10-23T13:00",
+                          "fin":  "2026-10-23T17:00",
+                          "estado":  "finalizado",
+                          "intensidad":  6,
+                          "aura":  null,
+                          "sintomas":  [
+                                           "fonofobia",
+                                           "fotofobia",
+                                           "mareos"
+                                       ],
+                          "impacto":  "limitado",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-024",
+                          "inicio":  "2026-10-27T13:00",
+                          "fin":  "2026-10-27T19:00",
+                          "estado":  "finalizado",
+                          "intensidad":  9,
+                          "aura":  null,
+                          "sintomas":  [
+                                           "fotofobia"
+                                       ],
+                          "impacto":  "ninguno",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-025",
+                          "inicio":  "2026-10-28T07:00",
+                          "fin":  "2026-10-28T14:00",
+                          "estado":  "finalizado",
+                          "intensidad":  9,
+                          "aura":  "si",
+                          "sintomas":  [
+                                           "fotofobia",
+                                           "nauseas",
+                                           "mareos"
+                                       ],
+                          "impacto":  "ninguno",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Estrés",
+                                                          "Falta de sueño"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-026",
+                          "inicio":  "2026-10-31T10:00",
+                          "fin":  "2026-10-31T13:00",
+                          "estado":  "finalizado",
+                          "intensidad":  8,
+                          "aura":  null,
+                          "sintomas":  [
+                                           "fonofobia",
+                                           "mareos"
+                                       ],
+                          "impacto":  null,
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-027",
+                          "inicio":  "2026-11-02T11:00",
+                          "fin":  "2026-11-02T19:00",
+                          "estado":  "finalizado",
+                          "intensidad":  3,
+                          "aura":  "si",
+                          "sintomas":  [
+                                           "fotofobia",
+                                           "mareos",
+                                           "nauseas"
+                                       ],
+                          "impacto":  "incapacidad",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-028",
+                          "inicio":  "2026-11-06T08:00",
+                          "fin":  "2026-11-06T13:00",
+                          "estado":  "finalizado",
+                          "intensidad":  9,
+                          "aura":  null,
+                          "sintomas":  [
+                                           "fotofobia",
+                                           "nauseas"
+                                       ],
+                          "impacto":  "incapacidad",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Estrés",
+                                                          "Deshidratación"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-029",
+                          "inicio":  "2026-11-07T07:00",
+                          "fin":  "2026-11-07T14:00",
+                          "estado":  "finalizado",
+                          "intensidad":  7,
+                          "aura":  "si",
+                          "sintomas":  [
+                                           "nauseas",
+                                           "mareos"
+                                       ],
+                          "impacto":  "limitado",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Luces intensas",
+                                                          "Estrés"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-030",
+                          "inicio":  "2026-11-11T06:00",
+                          "fin":  "2026-11-11T08:00",
+                          "estado":  "finalizado",
+                          "intensidad":  8,
+                          "aura":  "no",
+                          "sintomas":  [
+                                           "fotofobia",
+                                           "mareos"
+                                       ],
+                          "impacto":  "incapacidad",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-031",
+                          "inicio":  "2026-11-13T13:00",
+                          "fin":  "2026-11-13T19:00",
+                          "estado":  "finalizado",
+                          "intensidad":  8,
+                          "aura":  "no",
+                          "sintomas":  [
+
+                                       ],
+                          "impacto":  "ninguno",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-032",
+                          "inicio":  "2026-11-16T06:00",
+                          "fin":  "2026-11-16T14:00",
+                          "estado":  "finalizado",
+                          "intensidad":  5,
+                          "aura":  null,
+                          "sintomas":  [
+                                           "mareos"
+                                       ],
+                          "impacto":  "limitado",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-033",
+                          "inicio":  "2026-11-17T06:00",
+                          "fin":  "2026-11-17T10:00",
+                          "estado":  "finalizado",
+                          "intensidad":  4,
+                          "aura":  null,
+                          "sintomas":  [
+                                           "fotofobia"
+                                       ],
+                          "impacto":  "incapacidad",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Deshidratación",
+                                                          "Luces intensas"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-034",
+                          "inicio":  "2026-11-20T08:00",
+                          "fin":  "2026-11-20T16:00",
+                          "estado":  "finalizado",
+                          "intensidad":  9,
+                          "aura":  "si",
+                          "sintomas":  [
+                                           "fotofobia",
+                                           "mareos",
+                                           "fonofobia"
+                                       ],
+                          "impacto":  null,
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Falta de sueño",
+                                                          "Deshidratación"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-035",
+                          "inicio":  "2026-11-21T07:00",
+                          "fin":  "2026-11-21T12:00",
+                          "estado":  "finalizado",
+                          "intensidad":  9,
+                          "aura":  "si",
+                          "sintomas":  [
+                                           "fonofobia",
+                                           "fotofobia",
+                                           "mareos"
+                                       ],
+                          "impacto":  "incapacidad",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Falta de sueño"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-036",
+                          "inicio":  "2026-11-22T09:00",
+                          "fin":  "2026-11-22T14:00",
+                          "estado":  "finalizado",
+                          "intensidad":  5,
+                          "aura":  "no",
+                          "sintomas":  [
+
+                                       ],
+                          "impacto":  "incapacidad",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Deshidratación"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-037",
+                          "inicio":  "2026-11-25T06:00",
+                          "fin":  "2026-11-25T08:00",
+                          "estado":  "finalizado",
+                          "intensidad":  5,
+                          "aura":  "si",
+                          "sintomas":  [
+                                           "fotofobia",
+                                           "mareos"
+                                       ],
+                          "impacto":  null,
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Luces intensas"
+                                                      ]
+                      },
+                      {
+                          "id":  "demo-038",
+                          "inicio":  "2026-11-28T09:00",
+                          "fin":  "2026-11-28T13:00",
+                          "estado":  "finalizado",
+                          "intensidad":  3,
+                          "aura":  null,
+                          "sintomas":  [
+                                           "fotofobia",
+                                           "nauseas",
+                                           "mareos"
+                                       ],
+                          "impacto":  "incapacidad",
+                          "observaciones":  "Registro ficticio de demostración.",
+                          "medicamentos":  [
+
+                                           ],
+                          "posiblesDesencadenantes":  [
+                                                          "Estrés"
+                                                      ]
+                      }
+                  ],
+    "diasSinMigrana":  [
+                           "2026-09-01",
+                           "2026-09-04",
+                           "2026-09-08",
+                           "2026-09-09",
+                           "2026-09-14",
+                           "2026-09-15",
+                           "2026-09-16",
+                           "2026-09-18",
+                           "2026-09-19",
+                           "2026-09-20",
+                           "2026-09-22",
+                           "2026-09-25",
+                           "2026-09-26",
+                           "2026-09-27",
+                           "2026-10-04",
+                           "2026-10-05",
+                           "2026-10-07",
+                           "2026-10-09",
+                           "2026-10-10",
+                           "2026-10-12",
+                           "2026-10-16",
+                           "2026-10-20",
+                           "2026-10-24",
+                           "2026-10-25",
+                           "2026-10-26",
+                           "2026-10-29",
+                           "2026-10-30",
+                           "2026-11-01",
+                           "2026-11-08",
+                           "2026-11-10",
+                           "2026-11-12",
+                           "2026-11-15",
+                           "2026-11-18",
+                           "2026-11-23",
+                           "2026-11-24",
+                           "2026-11-26"
+                       ]
+}

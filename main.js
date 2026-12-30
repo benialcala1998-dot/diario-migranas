@@ -3553,6 +3553,63 @@ function agregarConteosInforme(contenedor, titulo, conteo, denominador, unidad) 
     });
 }
 
+// Gráficos y tablas del informe: un único contenido para vista previa, impresión y PDF.
+function crearGraficoInforme(titulo, filas, tipo = "frecuencia") {
+  const figura = document.createElement("figure");
+  figura.className = "report-chart";
+  figura.dataset.chartKind = tipo;
+  figura.appendChild(crearTextoInforme("figcaption", "report-chart-title", titulo));
+  if (!filas.length || (tipo === "cobertura" && !filas.some(f => f.valor > 0))) {
+    figura.appendChild(crearTextoInforme("p", "report-empty", tipo === "cobertura" ? "No hay días transcurridos en este periodo." : "No hay episodios iniciados en este periodo."));
+    return figura;
+  }
+  const maximo = Math.max(1, ...filas.map(f => f.valor));
+  filas.forEach((f, i) => {
+    const fila = document.createElement("div");
+    fila.className = "report-chart-row";
+    fila.dataset.value = String(f.valor);
+    fila.dataset.label = f.etiqueta;
+    const barra = document.createElement("div");
+    barra.className = "report-chart-track";
+    barra.setAttribute("aria-hidden", "true");
+    const relleno = document.createElement("div");
+    relleno.className = "report-chart-fill";
+    if (tipo === "cobertura") relleno.classList.add("report-coverage-" + i);
+    relleno.style.width = `${100 * f.valor / (tipo === "cobertura" ? filas.reduce((s, f) => s + f.valor, 0) : maximo)}%`;
+    barra.appendChild(relleno);
+    fila.append(crearTextoInforme("span", "report-chart-label", f.etiqueta), barra,
+      crearTextoInforme("span", "report-chart-value", String(f.valor)));
+    figura.appendChild(fila);
+  });
+  return figura;
+}
+
+function crearTablaDesencadenantesInforme(iniciados) {
+  const filas = resumirDesencadenantes(iniciados);
+  if (!filas.length) return crearTextoInforme("p", "report-empty", "No hay posibles desencadenantes registrados.");
+  const contenedor = document.createElement("div");
+  contenedor.className = "report-table-wrap";
+  const tabla = document.createElement("table");
+  tabla.className = "report-data-table";
+  const cabecera = tabla.createTHead().insertRow();
+  ["Posible desencadenante", "Episodios (%)", "Intensidad media", "Duración media (n)"].forEach(t => {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = t;
+    cabecera.appendChild(th);
+  });
+  const cuerpo = tabla.createTBody();
+  filas.forEach(f => {
+    const fila = cuerpo.insertRow();
+    [f.nombre, `${f.cantidad} (${formatearPorcentaje(f.porcentaje)})`,
+      `${formatearDecimal1(f.intensidad)}/10`,
+      f.duracion === null ? "— (0)" : `${formatearDuracion(Math.round(f.duracion))} (${f.nDuracion})`
+    ].forEach(t => { fila.insertCell().textContent = t; });
+  });
+  contenedor.appendChild(tabla);
+  return contenedor;
+}
+
 function renderizarInforme() {
   const periodo = obtenerPeriodoInforme();
   vistaPreviaInforme.textContent = "";
@@ -3611,7 +3668,7 @@ function renderizarInforme() {
 
     const filas = [
       ["Episodios iniciados", String(indicadores.iniciados)],
-      ["Días con migraña registrados", String(indicadores.diasConMigranas)],
+      ["Días con migraña registrados", String(indicadores.cobertura.con)],
       ["Días sin migraña confirmados", String(indicadores.cobertura.sin)],
       ["Días sin registrar", String(indicadores.cobertura.sinRegistro)],
       ["Cobertura del registro", indicadores.cobertura.cobertura === null ? "—" : `${formatearPorcentaje(indicadores.cobertura.cobertura)} (${indicadores.cobertura.registrados} de ${indicadores.cobertura.total} días transcurridos)`],
@@ -3652,7 +3709,7 @@ function renderizarInforme() {
       ],
       [
         "Tomas con fecha conocida",
-        `${indicadores.tomasConFecha} en ${indicadores.diasConTomas} días`,
+        `${indicadores.tomasConFecha} en ${indicadores.diasConTomas} ${indicadores.diasConTomas === 1 ? "día" : "días"}`,
       ],
       [
         "Tomas sin fecha conocida",
@@ -3674,13 +3731,44 @@ function renderizarInforme() {
       lista.appendChild(fila);
     });
 
+    const cobertura = indicadores.cobertura;
+    const ayer = sumarDiasLocales(new Date(), -1);
+    const limiteRacha = claveDia(ultimoDia < ayer ? ultimoDia : ayer);
+    const racha = calcularRachas(cobertura.fechasSin, limiteRacha);
+    [["Racha máxima confirmada", racha.maxima], ["Racha al cierre del periodo", racha.actual]].forEach(([etiqueta, valor]) => {
+      const fila = document.createElement("div");
+      fila.append(crearTextoInforme("dt", "", etiqueta),
+        crearTextoInforme("dd", "", `${valor} ${valor === 1 ? "día" : "días"}`));
+      lista.appendChild(fila);
+    });
     seccion.appendChild(lista);
+    seccion.appendChild(crearGraficoInforme("Distribución de los días transcurridos", [
+      { etiqueta: "Con migraña", valor: cobertura.con },
+      { etiqueta: "Sin migraña confirmada", valor: cobertura.sin },
+      { etiqueta: "Sin registrar", valor: cobertura.sinRegistro }
+    ], "cobertura"));
+    seccion.appendChild(crearTextoInforme("p", "report-meta",
+      "Las rachas se limitan al periodo seleccionado y a días completos hasta ayer; los días sin registrar las interrumpen."));
     seccion.appendChild(crearTextoInforme("p", "report-meta",
       "Los días sin registrar no se consideran días sin migraña. Hoy puede ser provisional. Los días futuros no cuentan para la cobertura."));
     if (indicadores.cobertura.fechasSin.length) {
       seccion.appendChild(crearTextoInforme("p", "report-meta",
         "Fechas confirmadas sin migraña: " + indicadores.cobertura.fechasSin.map(dia => formatearDiaCorto(parsearFechaLocal(dia))).join("; ")));
     }
+    vistaPreviaInforme.appendChild(seccion);
+  }
+
+  if (incluir("report-sec-temporal")) {
+    const seccion = crearSeccionInforme("Distribución temporal");
+    seccion.appendChild(crearTextoInforme("p", "report-meta",
+      `Episodios iniciados durante el periodo: ${nIniciados}. Se usa la hora local de inicio, no la duración del episodio.`));
+    const graficos = document.createElement("div");
+    graficos.className = "report-chart-grid";
+    graficos.append(
+      crearGraficoInforme("Por día de la semana", agruparFrecuencia(iniciados, ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], d => (d.getDay() + 6) % 7)),
+      crearGraficoInforme("Por franja horaria", agruparFrecuencia(iniciados, ["00–06 h", "06–12 h", "12–18 h", "18–00 h"], d => Math.floor(d.getHours() / 6)))
+    );
+    seccion.appendChild(graficos);
     vistaPreviaInforme.appendChild(seccion);
   }
 
@@ -3752,15 +3840,9 @@ function renderizarInforme() {
 
   if (incluir("report-sec-triggers")) {
     const seccion = crearSeccionInforme("Posibles desencadenantes");
-    agregarConteosInforme(
-      seccion,
-      "Registrados",
-      contarValoresInforme(
-        iniciados.flatMap((e) => e.posiblesDesencadenantes)
-      ),
-      nIniciados,
-      "episodios iniciados"
-    );
+    seccion.appendChild(crearTablaDesencadenantesInforme(iniciados));
+    seccion.appendChild(crearTextoInforme("p", "report-meta",
+      `Porcentajes sobre ${nIniciados} episodios iniciados. Un episodio puede tener varios desencadenantes; las duraciones se calculan solo con episodios finalizados (n).`));
     seccion.appendChild(
       crearTextoInforme(
         "p",
@@ -3859,7 +3941,7 @@ function renderizarInforme() {
         crearTextoInforme(
           "p",
           "report-line",
-          `Incluye ${previosQueAfectan} episodios iniciados antes del periodo que también lo afectan, identificados a continuación.`
+          previosQueAfectan === 1 ? "Incluye 1 episodio iniciado antes del periodo que también lo afecta, identificado a continuación." : `Incluye ${previosQueAfectan} episodios iniciados antes del periodo que también lo afectan, identificados a continuación.`
         )
       );
     }
@@ -4485,6 +4567,7 @@ entradaPacienteInforme.addEventListener("input", renderizarInforme);
 
 [
   "report-sec-summary",
+  "report-sec-temporal",
   "report-sec-symptoms",
   "report-sec-impact",
   "report-sec-triggers",

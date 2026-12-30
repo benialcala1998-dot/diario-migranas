@@ -1,6 +1,6 @@
 ﻿# Diario de Migrañas
 
-**Versión actual: 1.3.0**
+**Versión actual: 1.4.0**
 
 **[Abrir la aplicación](https://benialcala1998-dot.github.io/diario-migranas/)**
 
@@ -30,7 +30,9 @@ Desarrollada como proyecto de portfolio de **Benito Peña Alcalá** durante su f
 - Racha actual y máxima de días confirmados sin migraña.
 - Frecuencia de episodios por día de la semana y franja horaria.
 - Análisis de posibles desencadenantes mediante frecuencia, porcentaje, intensidad media y duración media.
-- Informes imprimibles y exportación PDF, CSV y JSON.
+- Informes PDF con indicadores, gráficos, distribuciones temporales y detalle de episodios.
+- Exportación PDF, CSV y JSON.
+- Análisis exploratorio reproducible con Python, Pandas y Matplotlib.
 - Restauración y fusión de copias JSON sin duplicar registros.
 - Diseño responsive, tema claro y oscuro.
 - Ajustes de tamaño de letra y movimiento reducido.
@@ -80,6 +82,31 @@ Para un periodo de 29 días con 2 días con migraña, 1 día confirmado sin migr
 
 Este ejemplo utiliza datos ficticios y demuestra la importancia de diferenciar los registros ausentes de los valores negativos confirmados.
 
+## Análisis exploratorio con Python
+
+El proyecto incluye un notebook de análisis exploratorio basado en un dataset completamente ficticio y compatible con la aplicación.
+
+| Indicador | Resultado |
+|---|---:|
+| Periodo analizado | Septiembre a noviembre de 2026 |
+| Días analizados | 91 |
+| Episodios | 38 |
+| Días con migraña | 38 |
+| Días sin migraña | 36 |
+| Días sin registrar | 17 |
+| Cobertura | 81,3 % |
+| Intensidad media | 6,6/10 |
+
+El notebook incluye validación de datos, estadísticas descriptivas, agrupaciones mensuales, visualizaciones y análisis de posibles desencadenantes.
+
+Para reproducir el análisis, instalar las dependencias:
+
+    python -m pip install -r analisis/requirements.txt
+
+Abrir `analisis/analisis_migranas.ipynb` en VS Code con un kernel de Python compatible y ejecutar todas las celdas.
+
+El dataset no contiene información personal ni registros médicos reales.
+
 ## Tecnologías
 
 | Componente | Tecnología |
@@ -89,6 +116,8 @@ Este ejemplo utiliza datos ficticios y demuestra la importancia de diferenciar l
 | Almacenamiento | localStorage |
 | Informes PDF | jsPDF |
 | Generación de HTML autónomo | Python |
+| Análisis exploratorio | Python y Pandas |
+| Visualización de datos | Matplotlib |
 | Control de versiones | Git y GitHub |
 | Publicación | GitHub Pages |
 
@@ -115,6 +144,11 @@ DIARIO_MIGRANAS/
 ├── main.js
 ├── pdf-informe.js
 ├── generar_html_autonomo.py
+├── analisis/
+│   ├── analisis_migranas.ipynb
+│   ├── datos_ficticios.json
+│   ├── requirements.txt
+│   └── LEEME.md
 ├── dist/
 ├── vendor/
 │   └── jspdf-4.2.1/
@@ -161,7 +195,25 @@ También se ha comprobado automáticamente la compatibilidad con copias antiguas
 
 Pendiente de ampliar las pruebas automatizadas y realizar pruebas en dispositivos móviles físicos.
 
+### Validación de la versión 1.4.0
+
+- Generación y revisión de informes PDF.
+- Importación de 38 episodios ficticios.
+- Verificación de indicadores de cobertura e intensidad.
+- Ejecución del notebook de análisis exploratorio.
+- Comprobación de independencia entre perfiles.
+- Persistencia de los ajustes de accesibilidad.
+
 ## Historial de versiones
+
+### Versión 1.4.0
+
+- Rediseño de informes PDF.
+- Incorporación de gráficos e indicadores al informe.
+- Dataset sintético compatible con el formato JSON v3.
+- Notebook de análisis exploratorio con Pandas y Matplotlib.
+- Documentación de dependencias y reproducción del análisis.
+- Validación de accesibilidad y perfiles locales.
 
 ### Versión 1.3.0
 
@@ -205,10 +257,6 @@ El almacenamiento local no ofrece sincronización automática entre dispositivos
 
 ## Próximas mejoras
 
-- Generación de un dataset sintético.
-- Análisis exploratorio de datos con Python y Pandas.
-- Análisis de asociaciones entre variables mediante el futuro dataset sintético.
-- Mejoras en la presentación de los informes PDF.
 - Estudio del cifrado local y recuperación de claves.
 - Ampliación de las pruebas automatizadas.
 - Evaluación de integraciones mediante MCP y sus implicaciones de privacidad.
@@ -222,4 +270,3 @@ Estudiante de Análisis de Datos e Inteligencia Artificial.
 GitHub: https://github.com/benialcala1998-dot
 
 Proyecto desarrollado de forma iterativa con asistencia de inteligencia artificial, revisión de resultados y pruebas manuales.
-

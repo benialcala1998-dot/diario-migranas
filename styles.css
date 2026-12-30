@@ -2744,3 +2744,45 @@ input[type="radio"] {
 .trigger-table th, .trigger-table td { padding: .65rem .5rem; border-bottom: 1px solid var(--color-border); text-align: left; overflow-wrap: anywhere; }
 .trigger-table th { color: var(--color-text-secondary); }
 .trigger-table td:not(:first-child) { white-space: nowrap; }
+
+/* Informe clínico descriptivo: gráficos autocontenidos y tabla de asociaciones. */
+.report-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.8rem;
+}
+.report-chart {
+  margin: 0.9rem 0;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  min-width: 0;
+}
+.report-chart-title { font-weight: 700; margin-bottom: 0.65rem; }
+.report-chart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(2ch, auto);
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+  font-size: 0.85rem;
+}
+.report-chart-track { height: 0.55rem; background: var(--color-surface-subtle); border-radius: 0.4rem; overflow: hidden; }
+.report-chart-fill { height: 100%; background: #428682; border-radius: inherit; }
+.report-chart-fill.report-coverage-0 { background: #b65b57; }
+.report-chart-fill.report-coverage-1 { background: #428682; }
+.report-chart-fill.report-coverage-2 { background: #82909b; }
+.report-chart-value { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.report-table-wrap { overflow-x: auto; margin: 0.75rem 0; }
+.report-data-table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 0.84rem; }
+.report-data-table th, .report-data-table td { text-align: left; vertical-align: top; padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.report-data-table th { background: var(--color-surface-subtle); }
+.report-data-table th:first-child { width: 32%; }
+@media print {
+  .report-chart { break-inside: avoid; }
+  .report-chart-grid { grid-template-columns: 1fr 1fr; }
+  .report-chart-fill, .report-chart-track { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .report-table-wrap { overflow: visible; }
+  .report-data-table thead { display: table-header-group; }
+  .report-data-table tr { break-inside: avoid; }
+}
